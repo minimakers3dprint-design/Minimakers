@@ -1001,3 +1001,68 @@ body.cart-open {
     color: #10b981;
     font-weight: 700;
 }
+
+/* ========================================= */
+/* OPAFALLENDE BALK: Eigen ontwerp aanvragen */
+/* ========================================= */
+.custom-request-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-top: 3px solid var(--primary);
+    border-bottom: 3px solid var(--primary);
+    padding: 35px 0;
+    margin: 60px 0 0 0;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.custom-banner-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.custom-banner-text h2 {
+    color: #ffffff;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.custom-banner-text p {
+    color: #94a3b8;
+    font-size: 1.05rem;
+    margin: 0;
+}
+
+.btn-custom-action {
+    background: var(--primary);
+    color: white;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+.btn-custom-action:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+}
+
+@media (max-width: 768px) {
+    .custom-banner-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    .custom-banner-text h2 {
+        font-size: 1.35rem;
+    }
+}
