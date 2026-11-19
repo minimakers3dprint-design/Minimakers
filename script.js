@@ -118,16 +118,11 @@ document.addEventListener('DOMContentLoaded', () => {
         '€' + Number(amount || 0).toFixed(2).replace('.', ',');
 
     const isCustomCartItem = item =>
-        Boolean(item.isCustom ||
-            item.price === 'Prijs in overleg' ||
-            (!Number.isFinite(Number(item.price)) && item.price != null));
+        Boolean(item.isCustom || item.price === 'Prijs In Overleg');
 
     const formatCartItemPrice = (item, quantity = 1) => {
-        const numericPrice = Number(item.price);
-        if (isCustomCartItem(item) || !Number.isFinite(numericPrice)) {
-            return 'Prijs in overleg';
-        }
-        return formatPrice(numericPrice * quantity);
+        if (isCustomCartItem(item)) return 'Prijs In Overleg';
+        return formatPrice((Number(item.price) || 0) * quantity);
     };
 
     function openCart() {
@@ -217,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cartTotalPrice) {
             cartTotalPrice.textContent = cart.every(isCustomCartItem)
-                ? 'Prijs in overleg'
+                ? 'Prijs In Overleg'
                 : formatPrice(total);
         }
 
@@ -359,7 +354,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const sub = document.createElement('div');
             sub.className = 'review-item-sub';
-            sub.textContent = `${item.color || ''} | ${isCustomCartItem(item) ? 'Prijs in overleg' : formatPrice(itemPrice) + ' p.st.'}`;
+            sub.textContent = `${item.color || ''} | ${isCustomCartItem(item) ? 'Prijs In Overleg' : formatPrice(itemPrice) + ' p.st.'}`;
 
             info.append(title, sub);
 
@@ -407,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (reviewTotalPrice) {
             if (cart.every(isCustomCartItem)) {
-                reviewTotalPrice.textContent = 'Prijs in overleg';
+                reviewTotalPrice.textContent = 'Prijs In Overleg';
             } else if (discountAmount > 0) {
                 reviewTotalPrice.innerHTML = `<span style="text-decoration: line-through; font-size: 0.9rem; color: #94a3b8; margin-right: 6px;">${formatPrice(subtotal)}</span> ${formatPrice(finalTotal)}`;
             } else {
@@ -526,13 +521,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const finalTotal = Math.max(0, subtotal - discountAmount);
 
             details.push('');
-            details.push(`Subtotaal: ${customOnly ? 'Prijs in overleg' : formatPrice(subtotal)}`);
+            details.push(`Subtotaal: ${customOnly ? 'Prijs In Overleg' : formatPrice(subtotal)}`);
 
             if (appliedDiscount.code) {
                 details.push(`Kortingscode (${appliedDiscount.code}): -${formatPrice(discountAmount)}`);
             }
 
-            details.push(`Totaalbedrag: ${customOnly ? 'Prijs in overleg' : formatPrice(finalTotal)}`);
+            details.push(`Totaalbedrag: ${customOnly ? 'Prijs In Overleg' : formatPrice(finalTotal)}`);
 
             if (cartDetailsInput) cartDetailsInput.value = details.join('\n');
 
@@ -595,14 +590,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const finalTotal = Math.round(Math.max(0, subtotal - discountAmount) * 100) / 100;
             const customOnly = cart.every(isCustomCartItem);
             const details = items.map(item =>
-                `${item.quantity}x ${item.name} (${item.color || ''}) - ${item.isCustom ? 'Prijs in overleg' : formatPrice(item.lineTotal)}`
+                `${item.quantity}x ${item.name} (${item.color}) - ${item.isCustom ? 'Prijs In Overleg' : formatPrice(item.lineTotal)}`
             );
             details.push('');
-            details.push(`Subtotaal: ${customOnly ? 'Prijs in overleg' : formatPrice(subtotal)}`);
+            details.push(`Subtotaal: ${customOnly ? 'Prijs In Overleg' : formatPrice(subtotal)}`);
             if (appliedDiscount.code) {
                 details.push(`Kortingscode (${appliedDiscount.code}): -${formatPrice(discountAmount)}`);
             }
-            details.push(`Totaalbedrag: ${customOnly ? 'Prijs in overleg' : formatPrice(finalTotal)}`);
+            details.push(`Totaalbedrag: ${customOnly ? 'Prijs In Overleg' : formatPrice(finalTotal)}`);
             const detailsTekst = details.join('\n');
             const cartSnapshot = JSON.stringify({
                 items,
@@ -734,3 +729,4 @@ document.addEventListener('DOMContentLoaded', () => {
     // === INITIALISEREN ===
     updateCartUI();
 });
+

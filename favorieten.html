@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimakers | Mijn Favorieten</title>
+    <link rel="icon" type="image/png" href="logo.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Mededelingenbalk bovenaan -->
+    <div id="announcement-bar">
+        <p>🚚 Verzending vanaf € 3,95 (afhankelijk van grootte) • <span class="highlight-local">Eigen bezorging</span> in IJmuiden, Driehuis, Velserbroek & Santpoort-Noord!</p>
+    </div>
+
+    <!-- Header & Socials Bar -->
+    <header class="site-header">
+        <div class="top-bar">
+            <div class="top-socials">
+                <a href="https://whatsapp.com/channel/0029VbBbe716rsQy2q04rj1b" target="_blank" rel="noopener" class="social-link whatsapp">
+                    <span>WhatsApp Kanaal</span>
+                </a>
+                <a href="https://youtube.com/@minimakers3d123?si=Cys41rAasxSt8Ieu" target="_blank" rel="noopener" class="social-link youtube">
+                    <span>YouTube Kanaal</span>
+                </a>
+                <a href="mailto:minimakers3dprint@gmail.com" class="social-link email">
+                    <span>E-mail</span>
+                </a>
+            </div>
+        </div>
+        <div class="header-main container">
+            <div class="brand-container">
+                <a href="index.html" style="text-decoration: none;">
+                    <h1 class="brand-title">Minimakers</h1>
+                </a>
+                <p class="brand-subtitle">Uw 3D-geprinte spullen voor een lage prijs</p>
+            </div>
+            
+            <div class="header-actions">
+                <nav class="header-nav-links">
+                    <a href="index.html" class="nav-btn">Terug naar winkel</a>
+                    <a href="over-ons.html" class="nav-btn">Over ons</a>
+                </nav>
+                <a href="favorieten.html" class="favorites-trigger-btn" style="background: rgba(255,255,255,0.2);">
+                    ♥ <span class="cart-text">Favorieten</span>
+                    <span id="favorites-badge" class="cart-badge" style="background: #ef4444;">0</span>
+                </a>
+                <button id="open-cart-btn" class="cart-trigger-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="cart-text">Winkelmand</span>
+                    <span id="cart-badge" class="cart-badge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Producten Overzicht -->
+    <main class="main-content container" style="margin-top: 40px; min-height: 50vh;">
+        <div class="section-header">
+            <h2>Mijn Favoriete Fidgets & Gadgets ❤️</h2>
+        </div>
+        
+        <!-- Hier komen de opgeslagen favorieten netjes in een grid -->
+        <div id="favorites-grid" class="products-grid">
+            <!-- Wordt dynamischgevuld vanuit JavaScript -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <p>Vragen of maatwerk? Mail naar <a href="mailto:minimakers3dprint@gmail.com">minimakers3dprint@gmail.com</a></p>
+            <p class="copyright">&copy; 2026 Minimakers. Alle rechten voorbehouden.</p>
+        </div>
+    </footer>
+
+    <!-- Slide-out Winkelmand (dezelfde als index.html zodat deze ook werkt op deze pagina) -->
+    <div id="cart-overlay" class="cart-overlay"></div>
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h2>Jouw Winkelmand</h2>
+            <button id="close-cart-btn" class="close-cart-btn">&times;</button>
+        </div>
+        <div id="cart-items-container" class="cart-items-container">
+            <p class="empty-cart-msg">Je winkelmand is nog leeg.</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Totaal:</span>
+                <span id="cart-total-price">€0,00</span>
+            </div>
+            <button id="checkout-btn" class="btn checkout-btn">Afrekenen</button>
+        </div>
+    </div>
+
+    <!-- POP-UP / Modals voor winkelmand -->
+    <div id="choice-modal" class="modal-overlay">
+        <div class="modal-card text-center">
+            <button id="close-choice-btn" class="close-modal-btn">&times;</button>
+            <div class="added-icon">✓</div>
+            <h3>Toegevoegd aan winkelmand!</h3>
+            <p>Wat wil je nu doen?</p>
+            <div class="modal-actions-row">
+                <button id="continue-shopping-btn" class="btn btn-secondary">Verder winkelen</button>
+                <button id="go-to-checkout-btn" class="btn btn-primary">Direct bestellen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Koppel dezelfde script.js zodat het winkelmand-systeem en hartjes automatisch meedraaien -->
+    <script src="script.js"></script>
+</body>
+</html>
