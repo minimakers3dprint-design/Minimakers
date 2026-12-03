@@ -1,0 +1,194 @@
+/* Minimakers AI Assistent - Stijl */
+:root {
+    --mm-green: #22c55e;
+    --mm-green-dark: #16a34a;
+    --mm-black: #0f172a;
+    --mm-dark-card: #1e293b;
+    --mm-white: #ffffff;
+    --mm-gray: #f1f5f9;
+}
+
+#mm-ai-launcher {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: var(--mm-green);
+    color: var(--mm-black);
+    border: 2px solid var(--mm-black);
+    border-radius: 50px;
+    padding: 12px 20px;
+    font-family: inherit, sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+#mm-ai-launcher:hover {
+    background-color: var(--mm-green-dark);
+    color: var(--mm-white);
+    transform: translateY(-2px);
+}
+
+#mm-ai-window {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 350px;
+    max-width: calc(100vw - 40px);
+    height: 480px;
+    max-height: calc(100vh - 110px);
+    background-color: var(--mm-white);
+    border: 2px solid var(--mm-black);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 9999;
+    font-family: inherit, sans-serif;
+}
+
+#mm-ai-window.open {
+    display: flex;
+}
+
+#mm-ai-header {
+    background-color: var(--mm-black);
+    color: var(--mm-white);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--mm-green);
+}
+
+#mm-ai-header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+#mm-ai-dot {
+    width: 10px;
+    height: 10px;
+    background-color: var(--mm-green);
+    border-radius: 50%;
+    display: inline-block;
+}
+
+#mm-ai-close {
+    background: none;
+    border: none;
+    color: var(--mm-white);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+#mm-ai-messages {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: #f8fafc;
+}
+
+.mm-msg {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    word-wrap: break-word;
+}
+
+.mm-msg.bot {
+    background-color: var(--mm-white);
+    color: var(--mm-black);
+    border: 1px solid #cbd5e1;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.mm-msg.user {
+    background-color: var(--mm-black);
+    color: var(--mm-white);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+#mm-ai-quick {
+    padding: 8px 12px;
+    background-color: var(--mm-white);
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.mm-quick-btn {
+    background-color: var(--mm-gray);
+    color: var(--mm-black);
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s;
+}
+
+.mm-quick-btn:hover {
+    background-color: var(--mm-green);
+    border-color: var(--mm-black);
+}
+
+#mm-ai-form {
+    display: flex;
+    padding: 10px;
+    background-color: var(--mm-white);
+    border-top: 1px solid #cbd5e1;
+    gap: 8px;
+}
+
+#mm-ai-input {
+    flex: 1;
+    border: 1px solid #94a3b8;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 14px;
+    outline: none;
+    color: var(--mm-black);
+}
+
+#mm-ai-input:focus {
+    border-color: var(--mm-green-dark);
+}
+
+#mm-ai-send {
+    background-color: var(--mm-green);
+    color: var(--mm-black);
+    border: 1px solid var(--mm-black);
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#mm-ai-send:hover {
+    background-color: var(--mm-green-dark);
+    color: var(--mm-white);
+}
