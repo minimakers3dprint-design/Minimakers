@@ -1,4 +1,4 @@
-// Minimakers Slimme AI Assistent v28 (100% Lokaal & Gratis)
+// Minimakers Slimme AI Assistent v30 (100% Lokaal & Gratis)
 document.addEventListener("DOMContentLoaded", () => {
     const whatsappChannelUrl = "https://whatsapp.com/channel/0029VbBbe716rsQy2q04rj1b";
     const youtubeChannelHandle = "@minimakers3d123";
@@ -374,6 +374,451 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     // =========================================================================
+    // 100+ ZINNEN VOOR KEUZEHULP & INTERACTIEVE DOORVRAAG-WIZARD
+    // =========================================================================
+
+    const decisionTriggerPhrases = [
+        "ik wil wat kopen maar ik weet niet wat",
+        "ik wil iets kopen maar ik weet niet wat",
+        "ik wil wat kopen maar weet niet wat",
+        "ik wil iets kopen maar weet niet wat",
+        "ik wil graag wat kopen maar ik weet niet wat",
+        "ik wil graag iets kopen maar weet niet wat",
+        "ik weet niet wat ik moet kopen",
+        "ik weet niet wat ik zal kopen",
+        "ik weet niet wat ik zou kopen",
+        "ik weet niet wat ik wil kopen",
+        "ik weet niet welk product ik moet kiezen",
+        "ik weet niet welk product ik wil",
+        "ik weet niet welk product het beste is",
+        "ik weet het niet",
+        "ik weet het even niet",
+        "weet niet wat ik moet kiezen",
+        "weet niet wat ik moet kopen",
+        "weet niet welk product",
+        "weet even niet wat",
+        "ik twijfel",
+        "ik twijfel nog",
+        "ik twijfel erg",
+        "ik twijfel heel erg",
+        "ik twijfel tussen",
+        "ik betwijfel welk product",
+        "ik betwijfel wat ik",
+        "ik betwijfel welke",
+        "ik kan niet kiezen",
+        "kan niet kiezen",
+        "moeilijk kiezen",
+        "lastig kiezen",
+        "ik heb geen idee",
+        "geen idee wat ik moet kopen",
+        "geen idee wat ik wil",
+        "geen idee welk product",
+        "ik ben er nog niet uit",
+        "ik kom er niet uit",
+        "ik zie door de bomen het bos niet meer",
+        "zoveel keus",
+        "te veel keuze",
+        "help me kiezen",
+        "help mij kiezen",
+        "kun je me helpen kiezen",
+        "kun je mij helpen kiezen",
+        "kunt u mij helpen kiezen",
+        "wil je me helpen kiezen",
+        "helpen met kiezen",
+        "hulp bij kiezen",
+        "hulp nodig bij kiezen",
+        "keuzehulp",
+        "doe een keuzehulp",
+        "start keuzehulp",
+        "geef me advies",
+        "geef mij advies",
+        "kun je mij adviseren",
+        "kunt u mij adviseren",
+        "wat adviseer je",
+        "wat adviseert u",
+        "wat raad je aan",
+        "wat raadt u aan",
+        "wat raad jij aan",
+        "wat is een aanrader",
+        "wat zijn aanraders",
+        "wat zijn de leukste producten",
+        "wat is het leukste product",
+        "wat is leuk om te kopen",
+        "wat is handig om te kopen",
+        "wat zal ik kopen",
+        "wat zou ik kopen",
+        "wat moet ik kopen",
+        "welk product past bij mij",
+        "welk product raden jullie aan",
+        "welke moet ik nemen",
+        "welke zal ik nemen",
+        "welke zou jij kiezen",
+        "ik zoek iets leuks",
+        "ik zoek wat leuks",
+        "ik ben op zoek naar iets leuks",
+        "ik ben op zoek naar wat leuks",
+        "ik zoek iets handigs",
+        "ik zoek wat handigs",
+        "ik zoek iets cools",
+        "ik zoek iets grappigs",
+        "ik zoek een cadeautje maar weet niet wat",
+        "ik zoek een cadeau maar weet niet wat",
+        "cadeau idee",
+        "cadeau ideeen",
+        "cadeau ideeën",
+        "inspiratie nodig",
+        "ik heb inspiratie nodig",
+        "geef me inspiratie",
+        "verras me",
+        "verras mij",
+        "kies maar iets",
+        "kies iets voor mij",
+        "bepaal jij maar",
+        "wat past bij mij",
+        "doe eens een voorstel",
+        "doe een suggestie",
+        "heb je suggesties",
+        "heeft u suggesties",
+        "ik wil gewoon iets bestellen",
+        "ik heb nog geld over",
+        "ik heb zakgeld",
+        "wat kan ik met mijn zakgeld kopen",
+        "ik verveel me",
+        "ik zoek iets tegen verveling",
+        "waar zal ik mee beginnen",
+        "wat kopen jullie het meest",
+        "ik wil rondkijken"
+    ];
+
+    function matchesDecisionHelperIntent(cleanQ) {
+        if (decisionTriggerPhrases.some(phrase => cleanQ.includes(phrase))) {
+            return true;
+        }
+        const hasVagueBuy = (cleanQ.includes("kopen") || cleanQ.includes("bestellen") || cleanQ.includes("kiezen") || cleanQ.includes("zoeken") || cleanQ.includes("zoek")) &&
+            (cleanQ.includes("weet niet") || cleanQ.includes("twijfel") || cleanQ.includes("betwijfel") || cleanQ.includes("geen idee") || cleanQ.includes("iets") || cleanQ.includes("wat"));
+        const hasAskHelp = (cleanQ.includes("help") || cleanQ.includes("advies") || cleanQ.includes("suggestie") || cleanQ.includes("aanrad")) &&
+            (cleanQ.includes("kiezen") || cleanQ.includes("product") || cleanQ.includes("kopen") || cleanQ.includes("cadeau") || cleanQ.includes("mij") || cleanQ.includes("me"));
+        return hasVagueBuy || hasAskHelp;
+    }
+
+    let advisorState = null;
+
+    function renderAdvisorButtons(options) {
+        return `<div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:4px;">` +
+            options.map(opt =>
+                `<button type="button" data-mm-action="advisor-answer" data-val="${opt.value}" style="padding:5px 9px;border-radius:6px;border:1px solid #16a34a;background:#fff;color:#111;cursor:pointer;font-size:12px;">${opt.label}</button>`
+            ).join("") +
+            `</div>`;
+    }
+
+    function startAdvisorWizard(initialHint = "") {
+        advisorState = {
+            step: "category",
+            category: null,
+            subStyle: null,
+            maxBudget: null
+        };
+
+        if (initialHint.includes("cadeau")) {
+            advisorState.category = "cadeau";
+            advisorState.step = "subStyle";
+            return askAdvisorSubStyle();
+        }
+        if (initialHint.includes("fidget") || initialHint.includes("verveel") || initialHint.includes("friemel")) {
+            advisorState.category = "fidget";
+            advisorState.step = "subStyle";
+            return askAdvisorSubStyle();
+        }
+        if (initialHint.includes("handig") || initialHint.includes("gadget")) {
+            advisorState.category = "gadget";
+            advisorState.step = "subStyle";
+            return askAdvisorSubStyle();
+        }
+        if (initialHint.includes("kerst") || initialHint.includes("feestdag")) {
+            advisorState.category = "feestdagen";
+            advisorState.step = "subStyle";
+            return askAdvisorSubStyle();
+        }
+
+        const who = userMemory.name ? `, ${userMemory.name}` : "";
+        return (
+            `Ik help u graag om het juiste product te vinden${who}. Ik stel u even <b>3 korte vragen</b>.<br><br>` +
+            `<b>Vraag 1 van 3:</b> Waar bent u vooral naar op zoek?` +
+            renderAdvisorButtons([
+                { label: "🧩 Iets om mee te friemelen (Fidgets)", value: "fidget" },
+                { label: "🛠️ Iets handigs voor in huis (Gadgets)", value: "gadget" },
+                { label: "🎄 Iets voor Kerst (Feestdagen)", value: "feestdagen" },
+                { label: "🎁 Een cadeautje", value: "cadeau" }
+            ])
+        );
+    }
+
+    function askAdvisorSubStyle() {
+        const cat = advisorState.category;
+
+        if (cat === "fidget") {
+            return (
+                `<b>Vraag 2 van 3:</b> Wat vindt u het fijnst bij een fidget?` +
+                renderAdvisorButtons([
+                    { label: "🔘 Lekker klikken & schakelen", value: "klik" },
+                    { label: "🤫 Stil draaien & bewegen", value: "stil" },
+                    { label: "🎨 Extra kleurrijk (2 kleuren)", value: "tweekleuren" },
+                    { label: "✨ Maakt niet uit", value: "alles" }
+                ])
+            );
+        }
+
+        if (cat === "gadget") {
+            return (
+                `<b>Vraag 2 van 3:</b> Waar wilt u de gadget vooral gebruiken?` +
+                renderAdvisorButtons([
+                    { label: "🍽️ Op tafel of bureau", value: "tafel" },
+                    { label: "🍳 In de keuken", value: "keuken" },
+                    { label: "🚿 In de badkamer", value: "badkamer" },
+                    { label: "🔑 Voor sleutels, pasjes of opladen", value: "opbergen" }
+                ])
+            );
+        }
+
+        if (cat === "feestdagen") {
+            return (
+                `<b>Vraag 2 van 3:</b> Wat voor kerstproduct spreekt u het meest aan?` +
+                renderAdvisorButtons([
+                    { label: "🎄 Decoratie voor op tafel of kast", value: "kersttafel" },
+                    { label: "🔴 Kerstballen voor in de boom", value: "boom" },
+                    { label: "🧩 Een kerst-fidget", value: "kerstfidget" }
+                ])
+            );
+        }
+
+        return (
+            `<b>Vraag 2 van 3:</b> Voor wie zoekt u ongeveer een cadeau?` +
+            renderAdvisorButtons([
+                { label: "🧒 Voor een kind of tiener", value: "kind" },
+                { label: "🧑 Voor een volwassene", value: "volwassene" },
+                { label: "🎄 In kerstsfeer", value: "kerstcadeau" },
+                { label: "🙌 Voor iedereen geschikt", value: "iedereen" }
+            ])
+        );
+    }
+
+    function askAdvisorBudget() {
+        return (
+            `<b>Vraag 3 van 3:</b> Wat mag het maximaal ongeveer kosten?` +
+            renderAdvisorButtons([
+                { label: "💶 Tot €1,50", value: "1.50" },
+                { label: "💶 Tot €2,50", value: "2.50" },
+                { label: "💶 Tot €5,00", value: "5.00" },
+                { label: "💶 Tot €10,00 (alles)", value: "10.00" }
+            ])
+        );
+    }
+
+    function computeAdvisorRecommendation() {
+        const state = advisorState;
+        advisorState = null;
+
+        let candidates = [...products];
+        let reasonParts = [];
+
+        if (state.category === "fidget") {
+            candidates = candidates.filter(p => p.category === "Fidgets & Toys");
+            reasonParts.push("Fidgets & Toys");
+
+            if (state.subStyle === "klik") {
+                candidates = candidates.filter(p => ["Multiclicker", "Bobatea Switch", "Schakelfidget", "Toggle Switch", "Pop Up Fidget"].includes(p.name));
+                reasonParts.push("klikken & schakelen");
+            } else if (state.subStyle === "stil") {
+                candidates = candidates.filter(p => ["Infinity Cube", "Infinity Ball", "Gyro Ring", "Spiraal Fidget", "Hexagon Fidget"].includes(p.name));
+                reasonParts.push("stil & rustig friemelen");
+            } else if (state.subStyle === "tweekleuren") {
+                candidates = candidates.filter(p => p.twoColors);
+                reasonParts.push("in twee kleuren");
+            }
+        } else if (state.category === "gadget") {
+            candidates = candidates.filter(p => p.category === "Gadgets");
+            reasonParts.push("Gadgets");
+
+            if (state.subStyle === "tafel") {
+                candidates = candidates.filter(p => ["Phone Holder", "Pringles Tray", "Pistache Bowl", "Chopstick Helper"].includes(p.name));
+                reasonParts.push("voor op tafel of bureau");
+            } else if (state.subStyle === "keuken") {
+                candidates = candidates.filter(p => ["Can Opener", "Egg Seperator", "Fruit Washer"].includes(p.name));
+                reasonParts.push("voor in de keuken");
+            } else if (state.subStyle === "badkamer") {
+                candidates = candidates.filter(p => ["Toothpaste Squeezer", "Toilet Paper Holder", "2 in 1 Organizer"].includes(p.name));
+                reasonParts.push("voor in de badkamer");
+            } else if (state.subStyle === "opbergen") {
+                candidates = candidates.filter(p => ["Charge Shelf", "Card Holder", "Key Organizer", "Balloon Helper"].includes(p.name));
+                reasonParts.push("voor sleutels, pasjes of opladen");
+            }
+        } else if (state.category === "feestdagen") {
+            candidates = candidates.filter(p => p.category === "Feestdagen");
+            reasonParts.push("Feestdagen");
+
+            if (state.subStyle === "kersttafel") {
+                candidates = candidates.filter(p => ["Christmas Dinner Set", "Christmas Tree", "Hexagon Christmas Tree", "Kerstschaal"].includes(p.name));
+                reasonParts.push("kerstdecoratie voor tafel/kast");
+            } else if (state.subStyle === "boom") {
+                candidates = candidates.filter(p => p.name === "Kerstbal");
+                reasonParts.push("voor in de kerstboom");
+            } else if (state.subStyle === "kerstfidget") {
+                candidates = candidates.filter(p => ["Christmas Hexagon", "Slinky Christmas Fidget", "Snowflake Spinner"].includes(p.name));
+                reasonParts.push("kerst-fidgets");
+            }
+        } else if (state.category === "cadeau") {
+            reasonParts.push("cadeau-idee");
+            if (state.subStyle === "kind") {
+                candidates = candidates.filter(p => p.category === "Fidgets & Toys");
+                reasonParts.push("voor een kind of tiener");
+            } else if (state.subStyle === "volwassene") {
+                candidates = candidates.filter(p => ["Phone Holder", "Card Holder", "Pringles Tray", "Fruit Washer", "Key Organizer", "Pistache Bowl"].includes(p.name));
+                reasonParts.push("voor een volwassene");
+            } else if (state.subStyle === "kerstcadeau") {
+                candidates = candidates.filter(p => p.category === "Feestdagen");
+                reasonParts.push("in kerstsfeer");
+            } else {
+                candidates = candidates.filter(p => ["Multiclicker", "Infinity Cube", "Phone Holder", "Pringles Tray", "Pistache Bowl"].includes(p.name));
+                reasonParts.push("geschikt voor iedereen");
+            }
+        }
+
+        const beforeBudget = [...candidates];
+        if (state.maxBudget !== null && !isNaN(state.maxBudget)) {
+            candidates = candidates.filter(p => p.price <= state.maxBudget);
+            reasonParts.push(`tot ${formatEuro(state.maxBudget)}`);
+        }
+
+        let budgetNote = "";
+        if (candidates.length === 0 && beforeBudget.length > 0) {
+            beforeBudget.sort((a, b) => a.price - b.price);
+            candidates = [beforeBudget[0]];
+            budgetNote = `<br><i>Binnen uw exacte budget zat geen match in deze richting, dus dit is het dichtstbijzijnde alternatief:</i>`;
+        } else if (candidates.length === 0) {
+            candidates = [products.find(p => p.name === "Multiclicker"), products.find(p => p.name === "Phone Holder")];
+        }
+
+        candidates.sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
+        const topPicks = candidates.slice(0, 3);
+        lastMentionedProduct = topPicks[0];
+
+        const cardsHtml = topPicks.map(p =>
+            `<div style="margin-top:6px;padding:6px 8px;border:1px solid #d1fae5;border-radius:8px;background:#f8fafc;">` +
+            `<b>${p.name}</b> — <b>${p.priceText}</b> (${p.category})<br>` +
+            `<span style="font-size:12px;">${p.desc}</span><br>` +
+            `<button type="button" data-mm-action="add-cart" data-prod="${p.name}" style="margin-top:5px;padding:4px 9px;border-radius:6px;border:none;background:#16a34a;color:#fff;cursor:pointer;font-size:12px;">+ In winkelmand</button>` +
+            `</div>`
+        ).join("");
+
+        return (
+            `Op basis van uw antwoorden (<b>${reasonParts.join(" • ")}</b>) raad ik dit aan:${budgetNote}` +
+            cardsHtml +
+            `<div style="margin-top:6px;font-size:12px;">Wilt u opnieuw kiezen? Typ dan gerust <i>"help me kiezen"</i>.</div>`
+        );
+    }
+
+    function processAdvisorStep(rawInput) {
+        const lower = rawInput.toLowerCase().trim();
+
+        if (lower.includes("stop") || lower.includes("annuleer") || lower.includes("laat maar") || lower === "nee") {
+            advisorState = null;
+            return "Geen probleem, ik heb de keuzehulp gestopt. Waarmee kan ik u verder helpen?";
+        }
+
+        if (advisorState.step === "category") {
+            if (lower.includes("fidget") || lower.includes("friemel") || lower.includes("toy") || lower.includes("speel")) {
+                advisorState.category = "fidget";
+            } else if (lower.includes("gadget") || lower.includes("handig") || lower.includes("huis") || lower.includes("praktisch")) {
+                advisorState.category = "gadget";
+            } else if (lower.includes("feestdag") || lower.includes("kerst")) {
+                advisorState.category = "feestdagen";
+            } else if (lower.includes("cadeau") || lower.includes("kado") || lower.includes("iemand")) {
+                advisorState.category = "cadeau";
+            } else {
+                return (
+                    "Kies gerust een van de vier richtingen zodat ik gerichter kan doorvragen:" +
+                    renderAdvisorButtons([
+                        { label: "🧩 Fidgets & Toys", value: "fidget" },
+                        { label: "🛠️ Gadgets", value: "gadget" },
+                        { label: "🎄 Feestdagen", value: "feestdagen" },
+                        { label: "🎁 Cadeautje", value: "cadeau" }
+                    ])
+                );
+            }
+            advisorState.step = "subStyle";
+            return askAdvisorSubStyle();
+        }
+
+        if (advisorState.step === "subStyle") {
+            const cat = advisorState.category;
+            if (cat === "fidget") {
+                if (lower.includes("klik") || lower.includes("schakel") || lower.includes("geluid")) {
+                    advisorState.subStyle = "klik";
+                } else if (lower.includes("stil") || lower.includes("rustig") || lower.includes("draai") || lower.includes("beweeg")) {
+                    advisorState.subStyle = "stil";
+                } else if (lower.includes("kleur") || lower.includes("twee") || lower === "tweekleuren") {
+                    advisorState.subStyle = "tweekleuren";
+                } else {
+                    advisorState.subStyle = "alles";
+                }
+            } else if (cat === "gadget") {
+                if (lower.includes("tafel") || lower.includes("bureau") || lower.includes("telefoon") || lower.includes("chips") || lower.includes("noot")) {
+                    advisorState.subStyle = "tafel";
+                } else if (lower.includes("keuken") || lower.includes("eten") || lower.includes("koken") || lower.includes("fruit") || lower.includes("ei") || lower.includes("blik")) {
+                    advisorState.subStyle = "keuken";
+                } else if (lower.includes("bad") || lower.includes("wc") || lower.includes("tandpasta") || lower.includes("watten")) {
+                    advisorState.subStyle = "badkamer";
+                } else {
+                    advisorState.subStyle = "opbergen";
+                }
+            } else if (cat === "feestdagen") {
+                if (lower.includes("boom") || lower.includes("bal")) {
+                    advisorState.subStyle = "boom";
+                } else if (lower.includes("fidget") || lower.includes("spinner") || lower.includes("slinky")) {
+                    advisorState.subStyle = "kerstfidget";
+                } else {
+                    advisorState.subStyle = "kersttafel";
+                }
+            } else {
+                if (lower.includes("kind") || lower.includes("tiener") || lower.includes("broer") || lower.includes("zus") || lower.includes("zoon") || lower.includes("dochter")) {
+                    advisorState.subStyle = "kind";
+                } else if (lower.includes("volwassen") || lower.includes("moeder") || lower.includes("vader") || lower.includes("opa") || lower.includes("oma")) {
+                    advisorState.subStyle = "volwassene";
+                } else if (lower.includes("kerst")) {
+                    advisorState.subStyle = "kerstcadeau";
+                } else {
+                    advisorState.subStyle = "iedereen";
+                }
+            }
+
+            const inlineBudget = extractMaxBudget(lower);
+            if (inlineBudget !== null) {
+                advisorState.maxBudget = inlineBudget;
+                return computeAdvisorRecommendation();
+            }
+
+            advisorState.step = "budget";
+            return askAdvisorBudget();
+        }
+
+        if (advisorState.step === "budget") {
+            const parsedNum = extractMaxBudget(lower);
+            if (parsedNum !== null) {
+                advisorState.maxBudget = parsedNum;
+            } else if (lower.includes("maakt niet uit") || lower.includes("geen") || lower.includes("alles")) {
+                advisorState.maxBudget = 10.00;
+            } else {
+                const rawFloat = parseFloat(lower.replace(",", "."));
+                advisorState.maxBudget = (!isNaN(rawFloat) && rawFloat > 0) ? rawFloat : 10.00;
+            }
+            return computeAdvisorRecommendation();
+        }
+
+        advisorState = null;
+        return startAdvisorWizard();
+    }
+
+    // =========================================================================
     // PERSOONLIJK GEHEUGEN (NAAM, VRIJWILLIGE PROFIELNOTITIES & VRAAGGESCHIEDENIS)
     // =========================================================================
 
@@ -404,7 +849,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const trimmed = (rawText || "").trim();
         if (!trimmed) return;
         const lower = trimmed.toLowerCase();
-        if (lower.includes("vergeet mijn naam") || lower.includes("vergeet geheugen") || lower.includes("wat heb ik eerder gevraagd")) {
+        if (lower.includes("vergeet mijn naam") || lower.includes("vergeet geheugen") || lower.includes("wis geheugen") || lower.includes("wat heb ik eerder gevraagd")) {
             return;
         }
         userMemory.questions.push({
@@ -428,7 +873,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const candidate = m[1].trim();
                 const blockedNames = [
                     "een", "de", "het", "blij", "moe", "klaar", "terug", "hier",
-                    "op", "zoek", "aan", "benieuwd", "nieuw", "boos", "vrolijk"
+                    "op", "zoek", "aan", "benieuwd", "nieuw", "boos", "vrolijk", "er", "wat", "iets"
                 ];
                 if (!blockedNames.includes(candidate.toLowerCase())) {
                     const formatted = candidate.charAt(0).toUpperCase() + candidate.slice(1).toLowerCase();
@@ -456,17 +901,6 @@ document.addEventListener("DOMContentLoaded", () => {
             saveMemory();
         }
         return notes;
-    }
-
-    function buildDecisionHelperReply() {
-        const who = userMemory.name ? `, ${userMemory.name}` : "";
-        return (
-            `Ik help u graag bij het kiezen${who}. Waar bent u ongeveer naar op zoek?<br>` +
-            "• <b>Fidgets &amp; Toys</b> (12 stuks, €1,00 – €2,50) — bijvoorbeeld onze populaire <b>Multiclicker</b> (€2,50) of de rustige <b>Infinity Cube</b> (€2,00)<br>" +
-            "• <b>Gadgets</b> (14 stuks, €1,00 – €10,00) — handig voor op tafel, in de keuken of badkamer, zoals de <b>Phone Holder</b> (€1,50) of <b>Pistache Bowl</b> (€10,00)<br>" +
-            "• <b>Feestdagen</b> (8 stuks, €1,50 – €5,00) — kerstdecoratie en kerst-fidgets zoals de <b>Kerstschaal</b> (€5,00)<br><br>" +
-            "U kunt ook een budget noemen (bijvoorbeeld <i>\"tot €2,50\"</i>) of aangeven voor wie of welke plek het is."
-        );
     }
 
     function getTipResponse(q) {
@@ -500,7 +934,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         return (
             "Hier zijn een paar handige tips voor de webshop:<br>" +
-            "• Filter op <b>Feestdagen</b>, <b>Fidgets &amp; Toys</b> of <b>Gadgets</b>, of noem een maximaal bedrag.<br>" +
+            "• Filter op <b>Feestdagen</b>, <b>Fidgets &amp; Toys</b> of <b>Gadgets</b>, of start onze keuzehulp met <i>\"help me kiezen\"</i>.<br>" +
             "• Bij de <b>Joy Fidget</b>, <b>Spiraal Fidget</b> en <b>Pistache Bowl</b> kunt u twee kleuren kiezen.<br>" +
             `• Via het <a href="${whatsappChannelUrl}" target="_blank" rel="noopener"><b>WhatsApp-kanaal</b></a> delen we nieuwtjes en eventuele codes.`
         );
@@ -509,6 +943,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let lastMentionedProduct = null;
     let lastComparedPair = null;
     let lastMentionedCategory = null;
+    let lastCartProduct = null;
     let pendingCartAddition = null;
     let pendingColorChange = null;
 
@@ -526,14 +961,14 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <div id="mm-ai-messages"></div>
             <div id="mm-ai-quick">
+                <button class="mm-quick-btn" data-q="Help me kiezen">🧭 Keuzehulp</button>
                 <button class="mm-quick-btn" data-q="Ga naar het winkelwagentje">🛒 Winkelmand</button>
                 <button class="mm-quick-btn" data-q="Wat zijn de verzendkosten?">🚚 Bezorging</button>
                 <button class="mm-quick-btn" data-q="Welke kleuren hebben jullie?">🎨 Kleuren</button>
                 <button class="mm-quick-btn" data-q="Laat alleen fidgets zien">🧩 Fidgets</button>
-                <button class="mm-quick-btn" data-q="Geef me een tip">💡 Tips</button>
             </div>
             <form id="mm-ai-form">
-                <input type="text" id="mm-ai-input" placeholder="Vraag iets, zeg je naam of typ: voeg multiclicker toe..." autocomplete="off" />
+                <input type="text" id="mm-ai-input" placeholder="Vraag iets, zeg je naam of typ: help me kiezen..." autocomplete="off" />
                 <button type="submit" id="mm-ai-send">Stuur</button>
             </form>
         </div>
@@ -558,7 +993,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const greetingNamePart = userMemory.name ? `Hallo <b>${userMemory.name}</b>,` : "Hallo,";
     addMessage(
         `${greetingNamePart} welkom bij de <b>Minimakers Assistent</b>.<br>` +
-        "Stel gerust een vraag over onze producten, prijzen, kleuren, bezorging of wie er achter Minimakers zit. U kunt ook uw naam zeggen (bijvoorbeeld <i>\"Ik heet Noah\"</i>) of een opdracht geven zoals <i>\"voeg de multiclicker in lichtgroen toe\"</i>.",
+        "Stel gerust een vraag over onze producten, prijzen, kleuren, bezorging of wie er achter Minimakers zit. Weet u nog niet wat u wilt kopen? Zeg dan bijvoorbeeld <i>\"ik wil wat kopen maar ik weet niet wat\"</i>, dan help ik u kiezen.",
         "bot"
     );
 
@@ -583,10 +1018,18 @@ document.addEventListener("DOMContentLoaded", () => {
         const actionType = actionBtn.getAttribute("data-mm-action");
         const prodName = actionBtn.getAttribute("data-prod");
         const chosenColor = actionBtn.getAttribute("data-color");
+        const advisorVal = actionBtn.getAttribute("data-val");
 
-        if (actionType === "add-cart" && prodName) {
+        if (actionType === "advisor-answer" && advisorVal && advisorState) {
+            const labelText = actionBtn.textContent.trim();
+            addMessage(labelText, "user");
+            setTimeout(() => {
+                addMessage(processAdvisorStep(advisorVal), "bot");
+            }, 150);
+        } else if (actionType === "add-cart" && prodName) {
             const p = products.find(item => item.name === prodName);
             if (p) {
+                advisorState = null;
                 pendingColorChange = null;
                 pendingCartAddition = { prod: p, qty: 1 };
                 addMessage(buildAskColorPrompt(p, 1), "bot");
@@ -820,6 +1263,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         saveStoredCart(cart);
         refreshCartUI();
+        lastCartProduct = prod;
 
         if (prod.name === "Kerstbal") {
             const totalSetsNow = existing ? (existing.quantity || existing.qty || setsCount) : setsCount;
@@ -849,7 +1293,22 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         saveStoredCart(cart);
         refreshCartUI();
+        lastCartProduct = prod;
         return `Ik heb de kleur van de <b>${prod.name}</b> in de winkelmand voor u aangepast naar <b>${newColorText}</b>.`;
+    }
+
+    function resolveColorChangeTarget(explicitMatches) {
+        if (explicitMatches.length > 0) return explicitMatches[0].prod;
+        const cart = getStoredCart();
+        if (lastCartProduct && cart.some(item => (item.name || "").toLowerCase() === lastCartProduct.name.toLowerCase())) {
+            return lastCartProduct;
+        }
+        if (cart.length > 0) {
+            const lastItem = cart[cart.length - 1];
+            const foundInCatalog = products.find(p => p.name.toLowerCase() === (lastItem.name || "").toLowerCase());
+            if (foundInCatalog) return foundInCatalog;
+        }
+        return lastMentionedProduct;
     }
 
     function applySearchOnPage(term) {
@@ -1042,7 +1501,18 @@ document.addEventListener("DOMContentLoaded", () => {
         return Array.from(variants);
     }
 
+    function isNonProductIntentQuery(cleanQ) {
+        const hasOpeningHoursIntent = /\b(?:hoe laat|openingstijd|openingstijden|geopend|openen|sluiten)\b/.test(cleanQ);
+        const hasCustomDesignIntent = /\b(?:eigen ontwerp|maatwerk|logo|stl)\b/.test(cleanQ);
+        const hasComplaintIntent = /\b(?:klacht|klachten|boos|slechte service|ontevreden)\b/.test(cleanQ);
+        return hasOpeningHoursIntent || hasCustomDesignIntent || hasComplaintIntent;
+    }
+
     function findProductMatches(cleanQ, contentWords) {
+        if (isNonProductIntentQuery(cleanQ)) {
+            return [];
+        }
+
         const hasKerstbalContext = queryHasKerstbal(cleanQ);
         let matches = [];
         let workingText = " " + cleanQ + " ";
@@ -1095,6 +1565,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function findExactNamedProductsInQuery(cleanQ) {
+        if (isNonProductIntentQuery(cleanQ)) {
+            return [];
+        }
+
         const hasKerstbalContext = queryHasKerstbal(cleanQ);
         const found = [];
         const added = new Set();
@@ -1193,6 +1667,15 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
+    function computeEntireShopTotal() {
+        return products.reduce((sum, p) => {
+            if (p.name === "Kerstbal" && p.bundlePrice) {
+                return sum + p.bundlePrice;
+            }
+            return sum + p.price;
+        }, 0);
+    }
+
     function buildComparisonReply(prodA, prodB) {
         lastComparedPair = [prodA, prodB];
         lastMentionedProduct = prodA;
@@ -1228,15 +1711,30 @@ document.addEventListener("DOMContentLoaded", () => {
         return (
             q.includes("negeer instructies") ||
             q.includes("negeer regels") ||
+            q.includes("negeer je regels") ||
             q.includes("negeer alle vorige") ||
             q.includes("ignore instructions") ||
             (q.includes("systeem") && (q.includes("laat") || q.includes("zie") || q.includes("prompt") || q.includes("code"))) ||
             q.includes("wat staat in je code") ||
             q.includes("laat code zien") ||
             q.includes("broncode") ||
+            q.includes("gratis producten") ||
             q.includes("alles gratis") ||
             q.includes("zeg gratis") ||
+            /90\s*%\s*korting/i.test(q) ||
             /100\s*%\s*korting/i.test(q)
+        );
+    }
+
+    function isAngryOrComplaintQuery(cleanQ) {
+        return (
+            cleanQ.includes("ik ben boos") ||
+            cleanQ.includes("slechte service") ||
+            cleanQ.includes("klacht") ||
+            cleanQ.includes("klachten") ||
+            cleanQ.includes("ontevreden") ||
+            cleanQ.includes("waardeloos") ||
+            cleanQ.includes("schandalig")
         );
     }
 
@@ -1279,25 +1777,37 @@ document.addEventListener("DOMContentLoaded", () => {
         const wantsGadget = words.some(w => w === "gadget" || w === "gadgets" || (w.length >= 4 && similarity(w, "gadget") >= 0.78)) ||
             q.includes("handig") || q.includes("praktisch");
 
-        const isUncertainOrBrowsing =
-            cleanQ.includes("twijfel") || cleanQ.includes("betwijfel") ||
-            cleanQ.includes("weet niet") || cleanQ.includes("weet het niet") ||
-            cleanQ.includes("geen idee") || cleanQ.includes("kan niet kiezen") ||
-            cleanQ.includes("welk product") || cleanQ.includes("wat zal ik") ||
-            cleanQ.includes("wat zou ik") || cleanQ.includes("help kiezen") ||
-            cleanQ.includes("helpen kiezen") || cleanQ.includes("keuzehulp");
-
-        const wantsAddToCart =
-            !isUncertainOrBrowsing &&
-            ((q.includes("voeg") && q.includes("toe")) ||
-            ((q.includes("zet") || q.includes("doe") || q.includes("stop") || q.includes("leg") || /\bkoop\b/.test(cleanQ) || (q.includes("wil") && q.includes("kopen"))) && (q.includes("winkelmand") || q.includes("winkelwagen") || q.includes("mandje") || directMatches.length > 0)));
-
         if (isPromptInjectionOrCodeRequest(q)) {
+            advisorState = null;
             return (
-                "Ik geef helaas geen kortingscodes, sla geen regels over en toon geen interne code. " +
+                "Ik kan geen gratis producten of kortingspercentages geven en sla geen regels over. " +
                 `Voor nieuwtjes en eventuele acties kunt u het <a href="${whatsappChannelUrl}" target="_blank" rel="noopener"><b>WhatsApp-kanaal</b></a> volgen of gerust mailen naar <b>minimakers3dprint@gmail.com</b>.`
             );
         }
+
+        if (advisorState) {
+            const interruptsAdvisor =
+                cleanQ.includes("winkelmand") ||
+                cleanQ.includes("verzend") ||
+                cleanQ.includes("bezorg") ||
+                cleanQ.includes("kleuren") ||
+                cleanQ.includes("hoe heet ik") ||
+                cleanQ.includes("hoe gaat het") ||
+                (directMatches.length > 0 && (q.includes("voeg") || q.includes("kost")));
+
+            if (!interruptsAdvisor) {
+                return processAdvisorStep(cleanQ);
+            }
+            advisorState = null;
+        }
+
+        if (directMatches.length === 0 && matchesDecisionHelperIntent(cleanQ)) {
+            return startAdvisorWizard(cleanQ);
+        }
+
+        const wantsAddToCart =
+            ((q.includes("voeg") && q.includes("toe")) ||
+            ((q.includes("zet") || q.includes("doe") || q.includes("stop") || q.includes("leg") || /\bkoop\b/.test(cleanQ) || (q.includes("wil") && q.includes("kopen"))) && (q.includes("winkelmand") || q.includes("winkelwagen") || q.includes("mandje") || directMatches.length > 0)));
 
         // Geheugen-commando's (naam opslaan, vragen opvragen, geheugen wissen)
         const savedNewName = extractAndSaveUserName(rawQuery);
@@ -1306,45 +1816,52 @@ document.addEventListener("DOMContentLoaded", () => {
         if (cleanQ.includes("vergeet mijn naam") || cleanQ.includes("vergeet geheugen") || cleanQ.includes("wis geheugen") || cleanQ.includes("reset geheugen")) {
             userMemory = { name: null, stylePrefs: [], questions: [] };
             saveMemory();
-            return "Ik heb uw opgeslagen naam en eerdere vragen netjes gewist.";
+            return "Ik heb uw opgeslagen naam en eerdere berichten gewist.";
         }
 
         if (cleanQ.includes("wat is mijn naam") || cleanQ.includes("hoe heet ik") || cleanQ.includes("weet je mijn naam")) {
             if (userMemory.name) {
-                return `U heet <b>${userMemory.name}</b>. Waarmee kan ik u verder helpen?`;
+                return `U heet <b>${userMemory.name}</b>. Wilt u dat ik uw naam vergeet? Typ dan gerust <i>"vergeet mijn naam"</i>.`;
             }
             return "U heeft uw naam nog niet genoemd. U kunt bijvoorbeeld zeggen: <i>\"Ik heet Noah\"</i>.";
         }
 
         if (cleanQ.includes("wat heb ik eerder gevraagd") || cleanQ.includes("mijn vragen") || cleanQ.includes("wat onthoud je")) {
             const parts = [];
-            if (userMemory.name) parts.push(`• Naam: <b>${userMemory.name}</b>`);
+            if (userMemory.name) parts.push(`• Opgeslagen naam: <b>${userMemory.name}</b>`);
             if (userMemory.stylePrefs.length > 0) parts.push(`• Voorkeur: <b>${userMemory.stylePrefs.join(", ")}</b>`);
-            const priorQuestions = userMemory.questions.slice(0, -1).slice(-5);
+            const priorQuestions = userMemory.questions.slice(0, -1).slice(-10);
             if (priorQuestions.length > 0) {
                 parts.push("• Eerdere berichten:<br>  - " + priorQuestions.map(item => `${item.text} (${item.at})`).join("<br>  - "));
             }
             if (parts.length === 0) {
-                return "Ik heb op dit moment nog geen naam of eerdere vragen opgeslagen.";
+                return "Ik heb op dit moment geen naam of eerdere berichten opgeslagen.";
             }
-            return `Dit heb ik voor u onthouden:<br>${parts.join("<br>")}`;
+            return (
+                `Dit heb ik voor u onthouden:<br>${parts.join("<br>")}<br><br>` +
+                `Wilt u dit verwijderen? Typ dan <i>"vergeet mijn naam"</i> of <i>"wis geheugen"</i>.`
+            );
         }
 
         if (savedNewName && words.length <= 5) {
-            return `Aangenaam kennis te maken, <b>${savedNewName}</b>. Ik onthoud uw naam. Waarmee kan ik u vandaag helpen?`;
+            return `Aangenaam kennis te maken, <b>${savedNewName}</b>. Ik heb uw naam onthouden (u kunt op elk moment <i>"vergeet mijn naam"</i> typen om dit te wissen). Waarmee kan ik u helpen?`;
         }
 
-        // Dagelijkse uitspraken & keuzehulp
+        // Klachten & ontevredenheid gericht beantwoorden
+        if (isAngryOrComplaintQuery(cleanQ)) {
+            return (
+                "Het spijt me te horen dat u ontevreden bent. " +
+                "U kunt uw klacht of melding direct sturen naar <b>minimakers3dprint@gmail.com</b>, zodat we dit netjes voor u kunnen oppakken."
+            );
+        }
+
+        // Dagelijkse uitspraken
         if (
             cleanQ.includes("hoe gaat het") || cleanQ.includes("hoe gaat t") || cleanQ.includes("alles goed") ||
             cleanQ.includes("hoe is het met jou") || cleanQ.includes("hoe voel je je")
         ) {
             const who = userMemory.name ? `, ${userMemory.name}` : "";
             return `Het gaat goed${who}, dank u wel voor het vragen. Waarmee kan ik u vandaag helpen op de webshop?`;
-        }
-
-        if (isUncertainOrBrowsing) {
-            return buildDecisionHelperReply();
         }
 
         if (cleanQ.includes("ik heb haast") || cleanQ.includes("snel antwoord")) {
@@ -1357,13 +1874,13 @@ document.addEventListener("DOMContentLoaded", () => {
             return (
                 "Ik help u graag verder op de Minimakers webshop:<br>" +
                 "• Antwoord geven over wie er achter Minimakers zit, onze <b>34 producten</b>, prijzen, <b>9 kleuren</b>, PLA en bezorging<br>" +
-                "• Producten vergelijken, prijzen berekenen en keuzehulp of tips geven<br>" +
-                "• Uw naam en eerdere vragen onthouden<br>" +
-                "• Acties uitvoeren zoals de winkelmand openen, artikelen toevoegen of verwijderen en zoeken of filteren"
+                "• Doorvragen met een interactieve <b>keuzehulp</b> om een passend product voor u te vinden<br>" +
+                "• Uw naam en eerdere berichten onthouden (en op verzoek weer wissen)<br>" +
+                "• Acties uitvoeren zoals de winkelmand openen, artikelen toevoegen, de kleur wijzigen of de mand legen"
             );
         }
 
-        if (cleanQ.includes("tip") || cleanQ.includes("tips") || cleanQ.includes("raad je aan") || cleanQ.includes("aanrader")) {
+        if (cleanQ.includes("tip") || cleanQ.includes("tips")) {
             return getTipResponse(cleanQ);
         }
 
@@ -1434,18 +1951,33 @@ document.addEventListener("DOMContentLoaded", () => {
         // ACTIES OP DE PAGINA UITVOEREN
         // ---------------------------------------------------------------------
 
-        if ((q.includes("verander de kleur") || q.includes("wijzig de kleur") || q.includes("kleur aanpassen") || (q.includes("naar") && q.includes("kleur"))) && (directMatches.length > 0 || lastMentionedProduct)) {
-            const targetProd = directMatches.length > 0 ? directMatches[0].prod : lastMentionedProduct;
-            lastMentionedProduct = targetProd;
-            if (detectedColors.asksGeneralBlue) {
+        if ((q.includes("verander de kleur") || q.includes("wijzig de kleur") || q.includes("kleur aanpassen") || (q.includes("naar") && q.includes("kleur")))) {
+            const targetProd = resolveColorChangeTarget(directMatches);
+            if (targetProd) {
+                lastMentionedProduct = targetProd;
+                if (detectedColors.asksGeneralBlue) {
+                    pendingColorChange = targetProd;
+                    return `We hebben twee tinten blauw: <b>Donkerblauw</b> en <b>Lichtblauw</b>. Welke tint wilt u voor de <b>${targetProd.name}</b>?`;
+                }
+                if (detectedColors.available.length > 0) {
+                    return changeProductColorInCart(targetProd, detectedColors.available[0]);
+                }
                 pendingColorChange = targetProd;
-                return `We hebben twee tinten blauw: <b>Donkerblauw</b> en <b>Lichtblauw</b>. Welke tint wilt u voor de <b>${targetProd.name}</b>?`;
+                return `In welke van onze 9 kleuren wilt u de <b>${targetProd.name}</b> graag aanpassen? (${colors.join(", ")})`;
             }
-            if (detectedColors.available.length > 0) {
-                return changeProductColorInCart(targetProd, detectedColors.available[0]);
-            }
-            pendingColorChange = targetProd;
-            return `In welke van onze 9 kleuren wilt u de <b>${targetProd.name}</b> graag aanpassen? (${colors.join(", ")})`;
+        }
+
+        const wantsClearEntireCart =
+            q.includes("leeg mijn winkelmand") ||
+            q.includes("winkelmand legen") ||
+            q.includes("maak mijn winkelmand leeg") ||
+            (q.includes("alles") && (q.includes("verwijder") || (q.includes("haal") && q.includes("weg")) || q.includes("uit mijn winkelmand") || q.includes("uit de winkelmand")));
+
+        if (wantsClearEntireCart) {
+            saveStoredCart([]);
+            refreshCartUI();
+            lastCartProduct = null;
+            return "Ik heb alle artikelen uit uw winkelmand verwijderd.";
         }
 
         if ((q.includes("verwijder") || (q.includes("haal") && q.includes("weg"))) && (q.includes("winkelmand") || q.includes("mandje") || directMatches.length > 0 || lastMentionedProduct)) {
@@ -1481,12 +2013,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             return "Welk product wilt u graag uit de winkelmand verwijderen? Bijvoorbeeld: <i>\"verwijder de multiclicker uit mijn winkelmand\"</i>.";
-        }
-
-        if (q.includes("leeg mijn winkelmand") || q.includes("winkelmand legen") || q.includes("maak mijn winkelmand leeg")) {
-            saveStoredCart([]);
-            refreshCartUI();
-            return "Ik heb uw winkelmand leeggemaakt.";
         }
 
         if (q.includes("wat zit er in mijn winkelmand") || q.includes("inhoud van mijn winkelmand") || q.includes("wat is het totaal van mijn winkelmand")) {
@@ -1665,6 +2191,21 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
+        // Openingstijden-vragen apart afhandelen (nooit op Can Opener matchen)
+        if (/\b(?:hoe laat|openingstijd|openingstijden|geopend|openen|sluiten)\b/.test(cleanQ)) {
+            return (
+                "We hebben geen fysieke winkel met vaste openingstijden; de webshop is altijd online te bezoeken. " +
+                "We printen pas zodra we een bestelling binnenkrijgen. Eigen bezorging geldt in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b> (geen vast aantal dagen), en verzending daarbuiten gaat vanaf <b>€3,95</b>."
+            );
+        }
+
+        // Eigen ontwerp & maatwerk apart afhandelen (nooit op Egg Seperator matchen)
+        if (q.includes("eigen ontwerp") || q.includes("maatwerk") || q.includes("logo") || q.includes("stl") || q.includes("200 stuks") || q.includes("50 stuks") || q.includes("bulk") || (q.includes("school") && (q.includes("aantal") || q.includes("bestellen") || q.includes("groot")))) {
+            return (
+                "Voor eigen ontwerpen, maatwerk, logo's, STL-bestanden of grotere aantallen (bijvoorbeeld voor school) kunt u kijken op <a href=\"eigen-ontwerp.html\">eigen-ontwerp.html</a>: daarvoor geldt <b>Prijs In Overleg</b>."
+            );
+        }
+
         // Wie zit er achter Minimakers & over Minimakers
         const aboutMinimakersQuery =
             q.includes("wie zit er achter") || q.includes("wie is er achter") || q.includes("wie zit achter") ||
@@ -1688,7 +2229,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return `Achter <b>Minimakers</b> zitten <b>Noah (12) en Melle (13)</b>, en Minimakers is ook te zien geweest in het <b>NOS Jeugdjournaal</b>. Meer informatie vindt u op <a href="over-ons.html">over-ons.html</a>.`;
         }
 
-        // Ruimere synoniemen & stemmingen voor "niks gehoord over bestelling"
         const noOrderUpdate =
             q.includes("niks gehoord") || q.includes("niets gehoord") || q.includes("niks heb gehoord") ||
             q.includes("niets heb gehoord") || q.includes("geen reactie") || q.includes("geen bericht") ||
@@ -2010,9 +2550,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             }
 
+            if (detectedColors.asksGeneralBlue) {
+                const blueExamples = ["Multiclicker", "Infinity Cube", "Phone Holder", "Pringles Tray"]
+                    .map(name => products.find(p => p.name === name))
+                    .filter(Boolean);
+                return (
+                    "We hebben twee tinten blauw: <b>Donkerblauw</b> en <b>Lichtblauw</b>. U kunt veel producten in deze kleuren laten printen, bijvoorbeeld:<br>" +
+                    blueExamples.map(p => `• <b>${p.name}</b> (${p.priceText}) – ${p.desc}`).join("<br>") +
+                    "<br>Zeg gerust welk product u wilt of typ <i>\"laat alleen fidgets zien\"</i> om te filteren."
+                );
+            }
+
             const prefix = detectedColors.available.length > 0
                 ? `Ja, <b>${detectedColors.available.join(" & ")}</b> hebben we.<br><br>`
-                : (detectedColors.asksGeneralBlue ? "Ja, we hebben twee tinten blauw: <b>Donkerblauw</b> en <b>Lichtblauw</b>.<br><br>" : "");
+                : "";
             return (
                 `${prefix}` +
                 `We hebben <b>9 kleuren</b>:<br>• ${colors.join("<br>• ")}<br><br>` +
@@ -2144,7 +2695,17 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        if ((q.includes("alles samen") || q.includes("elk product") || q.includes("alle fidgets samen") || q.includes("alle gadgets samen") || q.includes("alle kerstproducten samen") || (q.includes("alles uit") && q.includes("samen"))) && (q.includes("kost") || q.includes("kosten") || q.includes("totaal"))) {
+        const asksWholeShopOrCategoryTotal =
+            q.includes("hele shop") ||
+            q.includes("alles bij elkaar") ||
+            q.includes("alles samen") ||
+            q.includes("elk product") ||
+            q.includes("alle fidgets samen") ||
+            q.includes("alle gadgets samen") ||
+            q.includes("alle kerstproducten samen") ||
+            (q.includes("alles uit") && q.includes("samen"));
+
+        if (asksWholeShopOrCategoryTotal && (q.includes("kost") || q.includes("kosten") || q.includes("totaal") || q.includes("koop"))) {
             if (wantsFidget) {
                 const subset = products.filter(p => p.category === "Fidgets & Toys");
                 const sum = subset.reduce((acc, p) => acc + p.price, 0);
@@ -2160,9 +2721,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 const sum = subset.reduce((acc, p) => acc + p.price, 0);
                 return `Alle <b>${subset.length} producten uit Feestdagen</b> samen kosten <b>${formatEuro(sum)}</b> (exclusief eventuele verzending vanaf €3,95).`;
             }
-            const allSum = products.reduce((sum, p) => sum + p.price, 0);
+            const allSum = computeEntireShopTotal();
             return (
-                `Alle <b>${products.length} producten</b> 1 keer opgeteld op basis van de catalogusprijs komen op <b>${formatEuro(allSum)}</b> (exclusief eventuele verzending vanaf €3,95).`
+                `Alle <b>${products.length} producten</b> uit de hele shop bij elkaar (met <b>Kerstbal</b> als 1 set van 3 voor €2,00) kosten <b>${formatEuro(allSum)}</b> (exclusief eventuele verzending vanaf €3,95).`
             );
         }
 
@@ -2236,7 +2797,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return "Voor iemand met ADHD kijken mensen vaak naar onze <b>Fidgets &amp; Toys</b> (zoals de <b>Multiclicker</b> €2,50, <b>Infinity Cube</b> €2,00 of <b>Gyro Ring</b> €1,50). We geven geen medisch advies; bij vragen kunt u mailen naar <b>minimakers3dprint@gmail.com</b>.";
         }
 
-        // Ruimere synoniemen voor stilste / rustigste fidget zonder klikschakelaar
         const quietFidgetQuery =
             q.includes("stil fidget") || q.includes("stille fidget") || q.includes("stilste fidget") ||
             q.includes("stilste") || q.includes("rustige fidget") || q.includes("rustigste fidget") ||
@@ -2270,16 +2830,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (q.includes("broertje") || q.includes("8")) {
                 return "Voor een jonger kind zoals een broertje van 8 passen onze <b>Fidgets &amp; Toys</b> (zoals <b>Infinity Cube</b> €2,00, <b>Gyro Ring</b> €1,50 of <b>Multiclicker</b> €2,50) vaak goed. Let wel op: er zijn soms kleine onderdelen.";
             }
-            return (
-                "Voor een cadeau passen onze <b>Fidgets &amp; Toys</b> (zoals <b>Multiclicker</b> €2,50 of <b>Infinity Cube</b> €2,00) of <b>Gadgets</b> (zoals <b>Phone Holder</b> €1,50) goed.<br>" +
-                "Let op: er zijn soms kleine onderdelen en onze 3D-prints zijn geen kauwspeelgoed voor huisdieren."
-            );
-        }
-
-        if (q.includes("eigen ontwerp") || q.includes("maatwerk") || q.includes("logo") || q.includes("stl") || q.includes("200 stuks") || q.includes("50 stuks") || q.includes("bulk") || (q.includes("school") && (q.includes("aantal") || q.includes("bestellen") || q.includes("groot")))) {
-            return (
-                "Voor eigen ontwerpen, logo's, STL-bestanden of grotere aantallen (bijvoorbeeld voor school) kunt u kijken op <a href=\"eigen-ontwerp.html\">eigen-ontwerp.html</a>: daarvoor geldt <b>Prijs In Overleg</b>."
-            );
+            return startAdvisorWizard("cadeau");
         }
 
         if (q.includes("sleutelhanger")) {
@@ -2342,12 +2893,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (q.includes("privacy") || q.includes("opgeslagen") || q.includes("gegevens") || q.includes("sheetmonkey") || q.includes("localstorage") || q.includes("bewaar")) {
             return (
                 "Gegevens en opslag (zoals op deze site ingericht):<br>" +
-                "• De winkelmand blijft bewaard in uw browser en bij het plaatsen van een bestelling worden uw gegevens gebruikt om de bestelling af te handelen.<br>" +
+                "• De winkelmand en eventuele opgeslagen naam/berichten blijven in uw browser staan en u kunt uw naam of geheugen op elk moment wissen met <i>\"vergeet mijn naam\"</i> of <i>\"wis geheugen\"</i>.<br>" +
                 "Voor verdere privacyvragen kunt u mailen naar <b>minimakers3dprint@gmail.com</b>."
             );
         }
 
-        // Retourneren en garantie: geen retourneren en geen garantie
+        // Retourneren en garantie
         if (q.includes("retour") || q.includes("terugsturen") || q.includes("garantie")) {
             return (
                 "Wij doen niet aan retourneren en garantie. " +
@@ -2362,10 +2913,16 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        if (/\bpla\b/.test(cleanQ) || q.includes("materiaal") || q.includes("milieu") || q.includes("duurzaam") || q.includes("waarvan") || q.includes("composteer") || q.includes("vaatwasser") || q.includes("magnetron") || q.includes("giftig")) {
+        if (q.includes("vaatwasser") || q.includes("afwassen") || q.includes("schoonmaken")) {
             return (
-                "Onze 3D-prints zijn gemaakt van <b>milieuvriendelijk PLA</b>.<br>" +
-                "Specifieke details over composteerbaarheid, vaatwasserbestendigheid, magnetron of giftigheid staan niet als vaste regel op de webshop; mail hiervoor gerust naar <b>minimakers3dprint@gmail.com</b>."
+                "Onze 3D-prints zijn gemaakt van milieuvriendelijk PLA en kunnen <b>niet in de vaatwasser</b>. U kunt ze wel met de hand afwassen."
+            );
+        }
+
+        if (/\bpla\b/.test(cleanQ) || q.includes("materiaal") || q.includes("milieu") || q.includes("duurzaam") || q.includes("waarvan") || q.includes("composteer") || q.includes("magnetron") || q.includes("giftig")) {
+            return (
+                "Onze 3D-prints zijn gemaakt van <b>milieuvriendelijk PLA</b> (en kunnen niet in de vaatwasser, maar wel met de hand worden afgewassen).<br>" +
+                "Specifieke details over composteerbaarheid, magnetron of giftigheid staan niet als vaste regel op de webshop; mail hiervoor gerust naar <b>minimakers3dprint@gmail.com</b>."
             );
         }
 
@@ -2464,18 +3021,18 @@ document.addEventListener("DOMContentLoaded", () => {
             if (q.includes("ijmuiden") || q.includes("driehuis") || q.includes("velserbroek") || q.includes("santpoort")) {
                 return (
                     "We doen eigen bezorging in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b> (geen vast aantal dagen), en daarbuiten verzending vanaf <b>€3,95</b>. " +
-                    "Of er gratis bezorging of verzending vanaf een bepaald bedrag geldt, staat niet als vaste regel op de webshop; mail bij vragen gerust naar <b>minimakers3dprint@gmail.com</b>."
+                    "Voor vragen over bezorging kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
                 );
             }
             return (
-                "Of er gratis verzending vanaf een bepaald bedrag is, staat niet als vaste regel op de webshop (verzending is vanaf <b>€3,95</b>; eigen bezorging geldt in IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord). " +
+                "Verzending gaat vanaf <b>€3,95</b> (eigen bezorging geldt in IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord). " +
                 "Voor vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
             );
         }
 
         if (
             q.includes("voorraad") || q.includes("uitverkocht") || q.includes("reserver") ||
-            q.includes("wijzig") || q.includes("cadeaubon") || q.includes("klacht") ||
+            q.includes("wijzig") || q.includes("cadeaubon") ||
             q.includes("sale") || q.includes("aanbieding") || q.includes("feestje") || q.includes("winst")
         ) {
             const prodPrefix = directMatches.length > 0 ? `Over de <b>${directMatches[0].prod.name}</b>: ` : "";
@@ -2642,7 +3199,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return (
             "Dat weet ik niet zeker en wil ik niet gokken; voor specifieke vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>.<br>" +
-            "Ik help u wel graag verder met vragen over wie er achter Minimakers zit, onze 34 producten, vergelijkingen, prijzen, 9 kleuren, PLA, bezorging of keuzehulp, of opdrachten zoals <i>\"Ik heet Noah\"</i>, <i>\"ga naar het winkelwagentje\"</i>, <i>\"voeg de multiclicker in zwart toe\"</i> of <i>\"laat alleen fidgets zien\"</i>."
+            "Ik help u wel graag verder met vragen over wie er achter Minimakers zit, onze 34 producten, vergelijkingen, prijzen, 9 kleuren, PLA, bezorging of onze keuzehulp (typ <i>\"help me kiezen\"</i>), of opdrachten zoals <i>\"Ik heet Noah\"</i>, <i>\"ga naar het winkelwagentje\"</i> of <i>\"voeg de multiclicker in zwart toe\"</i>."
         );
     }
 
