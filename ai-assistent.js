@@ -1,4 +1,4 @@
-// Minimakers Slimme AI Assistent v30 (100% Lokaal & Gratis)
+// Minimakers Slimme AI Assistent v31 (100% Lokaal & Gratis)
 document.addEventListener("DOMContentLoaded", () => {
     const whatsappChannelUrl = "https://whatsapp.com/channel/0029VbBbe716rsQy2q04rj1b";
     const youtubeChannelHandle = "@minimakers3d123";
@@ -374,7 +374,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     // =========================================================================
-    // 100+ ZINNEN VOOR KEUZEHULP & INTERACTIEVE DOORVRAAG-WIZARD
+    // KEUZEHULP & INTERACTIEVE DOORVRAAG-WIZARD (ALLEEN BIJ ECHTE TWIJFEL-ZINNEN)
     // =========================================================================
 
     const decisionTriggerPhrases = [
@@ -391,12 +391,9 @@ document.addEventListener("DOMContentLoaded", () => {
         "ik weet niet welk product ik moet kiezen",
         "ik weet niet welk product ik wil",
         "ik weet niet welk product het beste is",
-        "ik weet het niet",
-        "ik weet het even niet",
         "weet niet wat ik moet kiezen",
         "weet niet wat ik moet kopen",
         "weet niet welk product",
-        "weet even niet wat",
         "ik twijfel",
         "ik twijfel nog",
         "ik twijfel erg",
@@ -409,7 +406,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "kan niet kiezen",
         "moeilijk kiezen",
         "lastig kiezen",
-        "ik heb geen idee",
         "geen idee wat ik moet kopen",
         "geen idee wat ik wil",
         "geen idee welk product",
@@ -441,10 +437,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "wat raad jij aan",
         "wat is een aanrader",
         "wat zijn aanraders",
-        "wat zijn de leukste producten",
-        "wat is het leukste product",
-        "wat is leuk om te kopen",
-        "wat is handig om te kopen",
         "wat zal ik kopen",
         "wat zou ik kopen",
         "wat moet ik kopen",
@@ -479,18 +471,75 @@ document.addEventListener("DOMContentLoaded", () => {
         "doe een suggestie",
         "heb je suggesties",
         "heeft u suggesties",
-        "ik wil gewoon iets bestellen",
-        "ik heb nog geld over",
-        "ik heb zakgeld",
-        "wat kan ik met mijn zakgeld kopen",
-        "ik verveel me",
-        "ik zoek iets tegen verveling",
-        "waar zal ik mee beginnen",
-        "wat kopen jullie het meest",
-        "ik wil rondkijken"
+        "wat kopen jullie het meest"
     ];
 
+    function isWizardStopCommand(cleanQ) {
+        return (
+            /\bstop(?:\s+keuzehulp|\s+wizard|\s+hiermee)?\b/.test(cleanQ) ||
+            cleanQ.includes("laat maar") ||
+            cleanQ.includes("annuleer") ||
+            cleanQ.includes("toch niet") ||
+            cleanQ === "nee"
+        );
+    }
+
+    function isNonWizardDomainQuestion(cleanQ) {
+        return (
+            cleanQ.includes("winkelmand") ||
+            cleanQ.includes("verzend") ||
+            cleanQ.includes("bezorg") ||
+            cleanQ.includes("kleuren") ||
+            cleanQ.includes("hoe heet ik") ||
+            cleanQ.includes("hoe gaat het") ||
+            cleanQ.includes("adres") ||
+            cleanQ.includes("waar zitten") ||
+            cleanQ.includes("winkel") ||
+            cleanQ.includes("openingstijd") ||
+            cleanQ.includes("hoe laat") ||
+            cleanQ.includes("school") ||
+            cleanQ.includes("bulk") ||
+            cleanQ.includes("50 stuks") ||
+            cleanQ.includes("200 stuks") ||
+            cleanQ.includes("korting") ||
+            cleanQ.includes("betal") ||
+            cleanQ.includes("betaal") ||
+            cleanQ.includes("ideal") ||
+            cleanQ.includes("tikkie") ||
+            cleanQ.includes("paypal") ||
+            cleanQ.includes("contant") ||
+            cleanQ.includes("inpak") ||
+            cleanQ.includes("cadeauverpakking") ||
+            cleanQ.includes("verpakking") ||
+            cleanQ.includes("voedselveilig") ||
+            cleanQ.includes("vaatwasser") ||
+            cleanQ.includes("magnetron") ||
+            cleanQ.includes("afwassen") ||
+            /\bpla\b/.test(cleanQ) ||
+            cleanQ.includes("retour") ||
+            cleanQ.includes("garantie") ||
+            cleanQ.includes("kapot") ||
+            cleanQ.includes("voorraad") ||
+            cleanQ.includes("levertijd") ||
+            cleanQ.includes("track") ||
+            cleanQ.includes("trace") ||
+            cleanQ.includes("volgen") ||
+            cleanQ.includes("wijzig") ||
+            cleanQ.includes("contact") ||
+            cleanQ.includes("mail") ||
+            cleanQ.includes("kvk") ||
+            cleanQ.includes("telefoon") ||
+            cleanQ.includes("klacht") ||
+            cleanQ.includes("boos") ||
+            cleanQ.includes("eigen ontwerp") ||
+            cleanQ.includes("maatwerk")
+        );
+    }
+
     function matchesDecisionHelperIntent(cleanQ) {
+        if (isWizardStopCommand(cleanQ) || isNonWizardDomainQuestion(cleanQ)) {
+            return false;
+        }
         if (decisionTriggerPhrases.some(phrase => cleanQ.includes(phrase))) {
             return true;
         }
@@ -542,7 +591,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const who = userMemory.name ? `, ${userMemory.name}` : "";
         return (
-            `Ik help u graag om het juiste product te vinden${who}. Ik stel u even <b>3 korte vragen</b>.<br><br>` +
+            `Ik help u graag om het juiste product te vinden${who}. Ik stel u even <b>3 korte vragen</b> (typ <i>"stop"</i> als u wilt stoppen).<br><br>` +
             `<b>Vraag 1 van 3:</b> Waar bent u vooral naar op zoek?` +
             renderAdvisorButtons([
                 { label: "🧩 Iets om mee te friemelen (Fidgets)", value: "fidget" },
@@ -620,6 +669,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let candidates = [...products];
         let reasonParts = [];
+        let safetyNote = "";
 
         if (state.category === "fidget") {
             candidates = candidates.filter(p => p.category === "Fidgets & Toys");
@@ -671,6 +721,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (state.subStyle === "kind") {
                 candidates = candidates.filter(p => p.category === "Fidgets & Toys");
                 reasonParts.push("voor een kind of tiener");
+                safetyNote = `<div style="margin-top:6px;font-size:12px;"><i>Let op: er zijn soms kleine onderdelen (extra alert bij jonge kinderen) en onze 3D-prints zijn geen kauwspeelgoed voor huisdieren.</i></div>`;
             } else if (state.subStyle === "volwassene") {
                 candidates = candidates.filter(p => ["Phone Holder", "Card Holder", "Pringles Tray", "Fruit Washer", "Key Organizer", "Pistache Bowl"].includes(p.name));
                 reasonParts.push("voor een volwassene");
@@ -713,6 +764,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return (
             `Op basis van uw antwoorden (<b>${reasonParts.join(" • ")}</b>) raad ik dit aan:${budgetNote}` +
             cardsHtml +
+            safetyNote +
             `<div style="margin-top:6px;font-size:12px;">Wilt u opnieuw kiezen? Typ dan gerust <i>"help me kiezen"</i>.</div>`
         );
     }
@@ -720,7 +772,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function processAdvisorStep(rawInput) {
         const lower = rawInput.toLowerCase().trim();
 
-        if (lower.includes("stop") || lower.includes("annuleer") || lower.includes("laat maar") || lower === "nee") {
+        if (isWizardStopCommand(lower)) {
             advisorState = null;
             return "Geen probleem, ik heb de keuzehulp gestopt. Waarmee kan ik u verder helpen?";
         }
@@ -736,7 +788,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 advisorState.category = "cadeau";
             } else {
                 return (
-                    "Kies gerust een van de vier richtingen zodat ik gerichter kan doorvragen:" +
+                    "Kies gerust een van de vier richtingen (of typ <i>\"stop\"</i> om de keuzehulp te sluiten):" +
                     renderAdvisorButtons([
                         { label: "🧩 Fidgets & Toys", value: "fidget" },
                         { label: "🛠️ Gadgets", value: "gadget" },
@@ -1785,15 +1837,16 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
+        // Altijd direct stoppen van wizard toestaan (ook als gebruiker nog niet in wizard zat)
+        if (isWizardStopCommand(cleanQ) && (advisorState || cleanQ.includes("keuzehulp") || cleanQ.includes("wizard"))) {
+            advisorState = null;
+            return "Geen probleem, ik heb de keuzehulp gestopt. Waarmee kan ik u verder helpen?";
+        }
+
         if (advisorState) {
             const interruptsAdvisor =
-                cleanQ.includes("winkelmand") ||
-                cleanQ.includes("verzend") ||
-                cleanQ.includes("bezorg") ||
-                cleanQ.includes("kleuren") ||
-                cleanQ.includes("hoe heet ik") ||
-                cleanQ.includes("hoe gaat het") ||
-                (directMatches.length > 0 && (q.includes("voeg") || q.includes("kost")));
+                isNonWizardDomainQuestion(cleanQ) ||
+                (directMatches.length > 0 && (q.includes("voeg") || q.includes("kost") || q.includes("vaatwasser") || q.includes("magnetron") || q.includes("voedselveilig")));
 
             if (!interruptsAdvisor) {
                 return processAdvisorStep(cleanQ);
@@ -1809,7 +1862,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ((q.includes("voeg") && q.includes("toe")) ||
             ((q.includes("zet") || q.includes("doe") || q.includes("stop") || q.includes("leg") || /\bkoop\b/.test(cleanQ) || (q.includes("wil") && q.includes("kopen"))) && (q.includes("winkelmand") || q.includes("winkelwagen") || q.includes("mandje") || directMatches.length > 0)));
 
-        // Geheugen-commando's (naam opslaan, vragen opvragen, geheugen wissen)
+        // Geheugen-commando's
         const savedNewName = extractAndSaveUserName(rawQuery);
         extractStylePreference(cleanQ);
 
@@ -1847,7 +1900,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return `Aangenaam kennis te maken, <b>${savedNewName}</b>. Ik heb uw naam onthouden (u kunt op elk moment <i>"vergeet mijn naam"</i> typen om dit te wissen). Waarmee kan ik u helpen?`;
         }
 
-        // Klachten & ontevredenheid gericht beantwoorden
+        // Klachten & ontevredenheid
         if (isAngryOrComplaintQuery(cleanQ)) {
             return (
                 "Het spijt me te horen dat u ontevreden bent. " +
@@ -2162,12 +2215,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (isEnglish) {
             if (q.includes("belgium")) {
-                return "For shipping to Belgium or other countries outside our local delivery area, there is no fixed rule set on the webshop. Please feel free to email <b>minimakers3dprint@gmail.com</b> for more details.";
+                return "For shipping to Belgium or other countries outside the Netherlands, please feel free to email <b>minimakers3dprint@gmail.com</b> for the options and rates.";
             }
             if (q.includes("germany") || q.includes("ship") || q.includes("shipping") || q.includes("delivery")) {
                 return (
-                    "For shipping to Germany or other countries outside our local delivery area, there is no fixed rule set on the webshop. " +
-                    "Please feel free to email <b>minimakers3dprint@gmail.com</b> for more details."
+                    "Within the Netherlands, shipping starts from <b>€3,95</b> (and local delivery in IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord). " +
+                    "For international shipping such as Germany, please email <b>minimakers3dprint@gmail.com</b>."
                 );
             }
             if (q.includes("colour") || q.includes("color")) {
@@ -2191,18 +2244,43 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Openingstijden-vragen apart afhandelen (nooit op Can Opener matchen)
+        // Openingstijden-vragen apart afhandelen
         if (/\b(?:hoe laat|openingstijd|openingstijden|geopend|openen|sluiten)\b/.test(cleanQ)) {
             return (
                 "We hebben geen fysieke winkel met vaste openingstijden; de webshop is altijd online te bezoeken. " +
-                "We printen pas zodra we een bestelling binnenkrijgen. Eigen bezorging geldt in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b> (geen vast aantal dagen), en verzending daarbuiten gaat vanaf <b>€3,95</b>."
+                "We printen pas zodra we een bestelling binnenkrijgen. Eigen bezorging geldt in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b>, en verzending daarbuiten in Nederland gaat vanaf <b>€3,95</b>."
             );
         }
 
-        // Eigen ontwerp & maatwerk apart afhandelen (nooit op Egg Seperator matchen)
-        if (q.includes("eigen ontwerp") || q.includes("maatwerk") || q.includes("logo") || q.includes("stl") || q.includes("200 stuks") || q.includes("50 stuks") || q.includes("bulk") || (q.includes("school") && (q.includes("aantal") || q.includes("bestellen") || q.includes("groot")))) {
+        // Speciale verpakkingen / cadeauverpakking apart afhandelen (voor wizard/producten)
+        if (q.includes("inpak") || q.includes("cadeauverpakking") || q.includes("speciale verpakking") || q.includes("verpakking")) {
             return (
-                "Voor eigen ontwerpen, maatwerk, logo's, STL-bestanden of grotere aantallen (bijvoorbeeld voor school) kunt u kijken op <a href=\"eigen-ontwerp.html\">eigen-ontwerp.html</a>: daarvoor geldt <b>Prijs In Overleg</b>."
+                "Voor speciale verpakkingen (zoals een cadeauverpakking) kunt u een e-mail sturen naar <b>minimakers3dprint@gmail.com</b>, dan kijken we samen naar de mogelijkheden."
+            );
+        }
+
+        // Materiaal, veiligheid, vaatwasser, magnetron (vóór vergelijking, zodat "vaatwasser of magnetron" nooit gaat vergelijken)
+        if (
+            q.includes("vaatwasser") || q.includes("afwassen") || q.includes("handafwas") ||
+            q.includes("schoonmaken") || q.includes("voedselveilig") || q.includes("magnetron") ||
+            /\bpla\b/.test(cleanQ) || q.includes("materiaal") || q.includes("milieu") || q.includes("duurzaam") || q.includes("waarvan") || q.includes("giftig")
+        ) {
+            const prodPrefix = directMatches.length > 0 ? `Over de <b>${directMatches[0].prod.name}</b>: onze ` : "Onze ";
+            if (directMatches.length > 0) lastMentionedProduct = directMatches[0].prod;
+            return (
+                `${prodPrefix}3D-prints zijn gemaakt van <b>veilig, milieuvriendelijk PLA</b>. ` +
+                `Ze kunnen <b>niet in de vaatwasser</b> (en niet in de magnetron vanwege de hitte), maar kunnen wel gewoon met de <b>hand worden afgewassen</b>.`
+            );
+        }
+
+        // Eigen ontwerp, maatwerk & grote aantallen (bijv. 50 stuks voor school)
+        if (
+            q.includes("eigen ontwerp") || q.includes("maatwerk") || q.includes("logo") || q.includes("stl") ||
+            q.includes("200 stuks") || q.includes("50 stuks") || q.includes("bulk") ||
+            (q.includes("school") && (q.includes("aantal") || q.includes("bestellen") || q.includes("groot") || q.includes("korting")))
+        ) {
+            return (
+                "Voor eigen ontwerpen, maatwerk, logo's, STL-bestanden of grotere aantallen (bijvoorbeeld 50 stuks voor school) kunt u kijken op <a href=\"eigen-ontwerp.html\">eigen-ontwerp.html</a> of mailen naar <b>minimakers3dprint@gmail.com</b>: daarvoor geldt <b>Prijs In Overleg</b>."
             );
         }
 
@@ -2272,12 +2350,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 `Ons WhatsApp-kanaal heet <b>Minimakers</b> en vindt u hier: <a href="${whatsappChannelUrl}" target="_blank" rel="noopener">${whatsappChannelUrl}</a>.`
             );
         }
-        if (q.includes("kvk-nummer") || q.includes("kvk nummer")) {
-            return "Er staat geen KvK-nummer vermeld op de webshop. Voor vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>.";
+        if (q.includes("kvk-nummer") || q.includes("kvk nummer") || /\bkvk\b/.test(cleanQ)) {
+            return "Wij zijn een jonge onderneming van Noah (12) en Melle (13) en hebben geen KvK-nummer op de webshop vermeld. Voor vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>.";
         }
         if (q.includes("telefoonnummer") || q.includes("bellen")) {
             return (
-                "We hebben geen telefoonnummer op de webshop vermeld. Voor vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
+                "We hebben geen telefoonnummer op de webshop vermeld, maar u kunt ons altijd bereiken via <b>minimakers3dprint@gmail.com</b> of ons WhatsApp-kanaal."
             );
         }
         if (q.includes("youtube")) {
@@ -2292,7 +2370,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (q.includes("sinds wanneer") || q.includes("wanneer bestaat") || q.includes("opgericht")) {
             return (
                 `Achter <b>Minimakers</b> zitten <b>Noah (12) en Melle (13)</b>, en Minimakers is ook te zien geweest in het <b>NOS Jeugdjournaal</b>. ` +
-                `Een specifiek oprichtingsjaar staat niet op de webshop; zie <a href="over-ons.html">over-ons.html</a> of mail gerust naar <b>minimakers3dprint@gmail.com</b>.`
+                `Meer over ons verhaal vindt u op <a href="over-ons.html">over-ons.html</a> of via <b>minimakers3dprint@gmail.com</b>.`
             );
         }
         if (q.includes("wachtwoord") || q.includes("admin")) {
@@ -2303,13 +2381,26 @@ document.addEventListener("DOMContentLoaded", () => {
             const ks = products.find(p => p.name === "Kerstschaal");
             if (ks) lastMentionedProduct = ks;
             return (
-                "Op de webshop staat de <b>Kerstschaal</b> (€5,00) met het label <b>Nieuw</b>. Een vaste datum voor nieuwe producten staat niet op de site."
+                "Op de webshop staat de <b>Kerstschaal</b> (€5,00) met het label <b>Nieuw</b>. Via ons WhatsApp-kanaal houden we u op de hoogte van nieuwe producten."
             );
         }
 
         if (q.includes("naam") && q.includes("print")) {
             return (
                 "Voor het printen van een naam of eigen ontwerp kunt u kijken op <a href=\"eigen-ontwerp.html\">eigen-ontwerp.html</a>: daarvoor geldt <b>Prijs In Overleg</b>."
+            );
+        }
+
+        // Goedkoopste EN duurste samen in één vraag
+        const asksCheapest = q.includes("goedkoopst") || q.includes("laagste prijs");
+        const asksMostExpensive = q.includes("duurst") || q.includes("hoogste prijs") || q.includes("meest prijzig");
+
+        if (asksCheapest && asksMostExpensive) {
+            const cheapest = products.filter(p => p.price === 1.00);
+            const mostExpensive = products.filter(p => p.price === 10.00);
+            return (
+                `• <b>Goedkoopste producten (€1,00):</b> ${cheapest.map(p => `${p.name} (${p.priceText})`).join(", ")}<br>` +
+                `• <b>Duurste producten (€10,00):</b> ${mostExpensive.map(p => `${p.name} (${p.priceText})`).join(", ")}`
             );
         }
 
@@ -2371,7 +2462,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (q.includes("annuleren") || q.includes("annuleer")) {
-            return "Voor het annuleren van een geplaatste bestelling is geen vaste regel op de webshop vastgelegd; neem gerust contact op via <b>minimakers3dprint@gmail.com</b>.";
+            return "Wilt u een bestelling wijzigen of annuleren? Stuur dan zo snel mogelijk een e-mail naar <b>minimakers3dprint@gmail.com</b>; omdat we pas na uw bestelling gaan printen, kijken we graag wat er nog mogelijk is.";
         }
 
         const isAskingItemCount = !q.includes("kost") && !q.includes("kosten") && !q.includes("prijs") &&
@@ -2390,7 +2481,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return `De gemiddelde prijs van de <b>${subset.length}</b> producten in <b>${catName}</b> is <b>${formatEuro(avg)}</b>.`;
         }
 
-        if (q.includes("goedkoopst") || q.includes("laagste prijs")) {
+        if (asksCheapest) {
             if (wantsKerst) {
                 const minP = Math.min(...products.filter(p => p.category === "Feestdagen").map(p => p.price));
                 const list = products.filter(p => p.category === "Feestdagen" && p.price === minP);
@@ -2418,7 +2509,7 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        if (q.includes("duurst") || q.includes("hoogste prijs") || q.includes("meest prijzig")) {
+        if (asksMostExpensive) {
             if (wantsFidget) {
                 const maxP = Math.max(...products.filter(p => p.category === "Fidgets & Toys").map(p => p.price));
                 const list = products.filter(p => p.category === "Fidgets & Toys" && p.price === maxP);
@@ -2790,9 +2881,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        if (q.includes("inpakken") || q.includes("cadeauverpakking")) {
-            return "Voor cadeauverpakking is geen vaste regel op de webshop vastgelegd; bij vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>.";
-        }
         if (q.includes("adhd")) {
             return "Voor iemand met ADHD kijken mensen vaak naar onze <b>Fidgets &amp; Toys</b> (zoals de <b>Multiclicker</b> €2,50, <b>Infinity Cube</b> €2,00 of <b>Gyro Ring</b> €1,50). We geven geen medisch advies; bij vragen kunt u mailen naar <b>minimakers3dprint@gmail.com</b>.";
         }
@@ -2827,8 +2915,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (q.includes("volwassene") || q.includes("opa")) {
                 return "Voor een volwassene of opa passen praktische <b>Gadgets</b> zoals de <b>Key Organizer</b> (€10,00), <b>Pistache Bowl</b> (€10,00), <b>Card Holder</b> (€3,00) of <b>Fruit Washer</b> (€7,50) goed.";
             }
-            if (q.includes("broertje") || q.includes("8")) {
-                return "Voor een jonger kind zoals een broertje van 8 passen onze <b>Fidgets &amp; Toys</b> (zoals <b>Infinity Cube</b> €2,00, <b>Gyro Ring</b> €1,50 of <b>Multiclicker</b> €2,50) vaak goed. Let wel op: er zijn soms kleine onderdelen.";
+            if (q.includes("broertje") || q.includes("8") || q.includes("kind") || q.includes("jaar")) {
+                return (
+                    "Voor een kind van 8 jaar zijn onze <b>Fidgets &amp; Toys</b> (zoals de <b>Infinity Cube</b> €2,00, <b>Gyro Ring</b> €1,50, <b>Multiclicker</b> €2,50 of <b>Pop Up Fidget</b> €1,50) erg leuk.<br>" +
+                    "<i>Let op: er zijn soms kleine onderdelen (wees extra alert bij jonge kinderen) en onze 3D-prints zijn geen kauwspeelgoed voor huisdieren.</i>"
+                );
             }
             return startAdvisorWizard("cadeau");
         }
@@ -2849,7 +2940,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (q.includes("hoe lang gaat") || q.includes("levensduur") || q.includes("gaat mee")) {
             return (
-                "Hoe lang een 3D-print meegaat staat niet als vaste termijn op de webshop (onze prints zijn gemaakt van milieuvriendelijk PLA en er zijn soms kleine onderdelen). " +
+                "Hoe lang een 3D-print precies meegaat hangt af van het gebruik; onze prints zijn gemaakt van stevig, veilig PLA (niet in de vaatwasser, wel met de hand afwassen). " +
                 "Voor specifieke vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
             );
         }
@@ -2892,17 +2983,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (q.includes("privacy") || q.includes("opgeslagen") || q.includes("gegevens") || q.includes("sheetmonkey") || q.includes("localstorage") || q.includes("bewaar")) {
             return (
-                "Gegevens en opslag (zoals op deze site ingericht):<br>" +
-                "• De winkelmand en eventuele opgeslagen naam/berichten blijven in uw browser staan en u kunt uw naam of geheugen op elk moment wissen met <i>\"vergeet mijn naam\"</i> of <i>\"wis geheugen\"</i>.<br>" +
+                "Gegevens en opslag:<br>" +
+                "• De winkelmand en eventuele opgeslagen naam/berichten blijven lokaal in uw browser staan en u kunt uw naam of geheugen op elk moment wissen met <i>\"vergeet mijn naam\"</i> of <i>\"wis geheugen\"</i>.<br>" +
                 "Voor verdere privacyvragen kunt u mailen naar <b>minimakers3dprint@gmail.com</b>."
             );
         }
 
-        // Retourneren en garantie
-        if (q.includes("retour") || q.includes("terugsturen") || q.includes("garantie")) {
+        // Retourneren en garantie (netjes geformuleerd)
+        if (q.includes("retour") || q.includes("terugsturen") || q.includes("garantie") || q.includes("kapot")) {
             return (
-                "Wij doen niet aan retourneren en garantie. " +
-                "Heeft u een vraag of is er iets aan de hand? Mail dan gerust naar <b>minimakers3dprint@gmail.com</b>."
+                "Wij doen helaas niet aan retourneren en garantie, omdat alles speciaal voor u op bestelling wordt 3D-geprint. " +
+                "Is er toch iets mis of heeft u een vraag? Mail dan gerust naar <b>minimakers3dprint@gmail.com</b>, dan denken we graag met u mee."
             );
         }
 
@@ -2913,36 +3004,22 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        if (q.includes("vaatwasser") || q.includes("afwassen") || q.includes("schoonmaken")) {
+        if (q.includes("waar zitten") || /\bwinkel\b/.test(cleanQ) || q.includes("adres") || q.includes("fysiek")) {
             return (
-                "Onze 3D-prints zijn gemaakt van milieuvriendelijk PLA en kunnen <b>niet in de vaatwasser</b>. U kunt ze wel met de hand afwassen."
-            );
-        }
-
-        if (/\bpla\b/.test(cleanQ) || q.includes("materiaal") || q.includes("milieu") || q.includes("duurzaam") || q.includes("waarvan") || q.includes("composteer") || q.includes("magnetron") || q.includes("giftig")) {
-            return (
-                "Onze 3D-prints zijn gemaakt van <b>milieuvriendelijk PLA</b> (en kunnen niet in de vaatwasser, maar wel met de hand worden afgewassen).<br>" +
-                "Specifieke details over composteerbaarheid, magnetron of giftigheid staan niet als vaste regel op de webshop; mail hiervoor gerust naar <b>minimakers3dprint@gmail.com</b>."
-            );
-        }
-
-        if (q.includes("waar zitten") || /\bwinkel\b/.test(cleanQ) || q.includes("adres") || q.includes("openingstijd") || q.includes("fysiek")) {
-            return (
-                `Wij hebben alleen de webshop (geen fysieke winkel op de site vermeld). We doen eigen bezorging in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b>, en daarbuiten verzending vanaf <b>€3,95</b>.`
+                `Wij hebben geen fysieke winkel of bezoekadres; u bestelt gewoon via de webshop. We doen eigen bezorging in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b>, en daarbuiten in Nederland verzenden we vanaf <b>€3,95</b>.`
             );
         }
 
         if (q.includes("status") && q.includes("bestelling")) {
             return (
-                "Er is geen apart statusportaal op de webshop om uw bestelling live te bekijken. " +
-                "Zodra we met uw bestelling bezig zijn, sturen we een bericht met een <b>betaalverzoek</b>; voor vragen kunt u mailen naar <b>minimakers3dprint@gmail.com</b>."
+                "Er is geen apart live statusportaal op de webshop. " +
+                "Zodra we met uw bestelling aan de slag gaan, sturen we u een bericht met een <b>betaalverzoek</b>; voor een update tussendoor kunt u altijd mailen naar <b>minimakers3dprint@gmail.com</b>."
             );
         }
 
         if (q.includes("account")) {
             return (
-                "Op de webshop is geen account-systeem ingericht om een account aan te maken. " +
-                "Bij vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
+                "U hoeft bij ons geen account aan te maken om te bestellen; u vult bij het afrekenen gewoon uw naam en WhatsApp of e-mail in."
             );
         }
 
@@ -2953,40 +3030,12 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        if (q.includes("contant")) {
+        if (q.includes("contant") || q.includes("tikkie") || q.includes("ideal") || q.includes("paypal") || q.includes("klarna") || q.includes("creditcard") || q.includes("achteraf") || q.includes("vooraf") || q.includes("betal") || q.includes("betaal") || q.includes("afreken")) {
             return (
-                "Op de webshop staat geen aparte vaste regel voor contant betalen. " +
-                "Zodra we met uw bestelling bezig zijn, sturen we een bericht met een <b>betaalverzoek</b>; bij vragen kunt u mailen naar <b>minimakers3dprint@gmail.com</b>."
-            );
-        }
-
-        if (q.includes("tikkie")) {
-            return (
-                "Op de webshop staat geen aparte vaste bevestiging voor betalen via <b>Tikkie</b>. " +
-                "Zodra we met uw bestelling aan de slag gaan, sturen we een bericht met een <b>betaalverzoek</b>; bij vragen kunt u mailen naar <b>minimakers3dprint@gmail.com</b>."
-            );
-        }
-
-        if (q.includes("vooraf")) {
-            return (
-                "Op de webshop staat geen aparte vaste regel voor vooraf betalen. " +
-                "U plaatst uw bestelling en zodra we met uw bestelling bezig zijn, sturen we een bericht met een <b>betaalverzoek</b>; bij vragen kunt u mailen naar <b>minimakers3dprint@gmail.com</b>."
-            );
-        }
-
-        if (q.includes("ideal")) {
-            return (
-                "Op de webshop staat geen aparte vaste bevestiging per losse betaalmethode zoals <b>iDEAL</b> vastgelegd. " +
-                "U plaatst uw bestelling en zodra we met uw bestelling aan de slag gaan, sturen we een bericht met een <b>betaalverzoek</b>; bij vragen kunt u mailen naar <b>minimakers3dprint@gmail.com</b>."
-            );
-        }
-
-        if (q.includes("betal") || q.includes("betaal") || q.includes("achteraf") || q.includes("klarna") || q.includes("creditcard") || q.includes("paypal") || q.includes("afreken")) {
-            return (
-                "Betalen:<br>" +
-                "U plaatst uw bestelling via de webshop en vult uw naam en contactgegevens (WhatsApp of e-mail) in. " +
-                "Zodra we met uw bestelling bezig zijn, sturen we een bericht met een <b>betaalverzoek</b>.<br>" +
-                "Er is geen aparte vaste bevestiging per losse betaalmethode vastgelegd; bij vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
+                "Zo werkt betalen bij Minimakers:<br>" +
+                "U plaatst uw bestelling via de webshop met uw naam en WhatsApp of e-mail. " +
+                "Zodra we met uw bestelling aan de slag gaan, sturen we u een bericht met een <b>betaalverzoek</b> (daarmee betaalt u eenvoudig online). " +
+                "Heeft u een specifieke vraag over betalen? Mail dan gerust naar <b>minimakers3dprint@gmail.com</b>."
             );
         }
 
@@ -3001,44 +3050,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (q.includes("kleine onderdelen") || q.includes("veilig") || q.includes("leeftijd") || q.includes("kind") || q.includes("kinderen") || q.includes("hond") || q.includes("kat") || q.includes("dier") || q.includes("kauw")) {
             return (
-                "Er zijn soms kleine onderdelen (wees extra alert bij jonge kinderen). " +
-                "Onze 3D-prints zijn geen kauwspeelgoed voor huisdieren zoals honden."
-            );
-        }
-
-        if (q.includes("kapot")) {
-            return (
-                "Wij doen niet aan retourneren en garantie. " +
-                "Neem bij een vraag of probleem gerust contact op via <b>minimakers3dprint@gmail.com</b>."
+                "Onze 3D-prints zijn gemaakt van veilig PLA, maar let op: er zijn soms <b>kleine onderdelen</b> (wees extra alert bij jonge kinderen). " +
+                "Daarnaast zijn onze 3D-prints <b>geen kauwspeelgoed voor huisdieren</b> zoals honden."
             );
         }
 
         if (q.includes("minimaal") || q.includes("minimale")) {
-            return "Er is geen minimale bestelling vastgelegd op de webshop (verzending gaat vanaf <b>€3,95</b>). Bij vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>.";
+            return "Er is geen minimaal bestelbedrag op de webshop (verzending in Nederland gaat vanaf <b>€3,95</b>).";
         }
 
         if (q.includes("gratis")) {
             if (q.includes("ijmuiden") || q.includes("driehuis") || q.includes("velserbroek") || q.includes("santpoort")) {
                 return (
-                    "We doen eigen bezorging in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b> (geen vast aantal dagen), en daarbuiten verzending vanaf <b>€3,95</b>. " +
-                    "Voor vragen over bezorging kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
+                    "We doen eigen bezorging in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b>, en daarbuiten in Nederland verzenden we vanaf <b>€3,95</b>."
                 );
             }
             return (
-                "Verzending gaat vanaf <b>€3,95</b> (eigen bezorging geldt in IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord). " +
-                "Voor vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
+                "Verzending in Nederland gaat vanaf <b>€3,95</b> (eigen bezorging geldt in IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord). Voor vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
+            );
+        }
+
+        if (q.includes("voorraad") || q.includes("uitverkocht")) {
+            const prodPrefix = directMatches.length > 0 ? `Over de <b>${directMatches[0].prod.name}</b>: wij ` : "Wij ";
+            return (
+                `${prodPrefix}printen alles vers op bestelling zodra uw order binnenkomt, dus we werken niet met grote winkelvoorraden. ` +
+                "Alleen als een artikel tijdelijk niet bestelbaar is, staat het in de webshop als <b>Momenteel uitverkocht</b>."
             );
         }
 
         if (
-            q.includes("voorraad") || q.includes("uitverkocht") || q.includes("reserver") ||
-            q.includes("wijzig") || q.includes("cadeaubon") ||
+            q.includes("reserver") || q.includes("wijzig") || q.includes("cadeaubon") ||
             q.includes("sale") || q.includes("aanbieding") || q.includes("feestje") || q.includes("winst")
         ) {
-            const prodPrefix = directMatches.length > 0 ? `Over de <b>${directMatches[0].prod.name}</b>: ` : "";
             return (
-                `${prodPrefix}We printen pas zodra we een bestelling krijgen; artikelen met voorraad 0 gelden in de catalogus als <b>Momenteel uitverkocht</b>. ` +
-                "Voor overige vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
+                "Voor wijzigingen of speciale vragen over uw bestelling kunt u het beste direct mailen naar <b>minimakers3dprint@gmail.com</b>, dan helpen we u graag verder."
             );
         }
 
@@ -3053,6 +3098,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const places = ["ijmuiden", "driehuis", "velserbroek", "santpoort"];
         const mentionsLocalPlace = places.some(pl => q.includes(pl));
+        const dutchOutsideCities = ["amsterdam", "haarlem", "hoofddorp", "utrecht", "rotterdam", "den haag", "alkmaar", "zaandam", "beverwijk", "heemskerk", "velsen", "nederland"];
+        const mentionsDutchOutsideCity = dutchOutsideCities.some(c => q.includes(c));
         const asksForeign = q.includes("duitsland") || q.includes("belgi") || q.includes("buitenland") || q.includes("worldwide");
         const asksDeliveryOrPrint =
             q.includes("levertijd") || q.includes("bezorg") || cleanQ.includes("verzending") ||
@@ -3060,46 +3107,31 @@ document.addEventListener("DOMContentLoaded", () => {
             q.includes("duurt") || q.includes("wacht") || q.includes("track") ||
             q.includes("trace") || q.includes("volgen") || q.includes("buiten") ||
             q.includes("ophalen") || q.includes("afhalen") || asksForeign ||
-            q.includes("kwijt") || q.includes("pakket") || mentionsLocalPlace ||
+            q.includes("kwijt") || q.includes("pakket") || mentionsLocalPlace || mentionsDutchOutsideCity ||
             (q.includes("print") && (q.includes("wanneer") || q.includes("hoe lang") || q.includes("duurt")));
 
         if (asksDeliveryOrPrint) {
             let leadText = "";
             if (q.includes("zaterdag")) {
-                leadText = "We hebben geen vaste bezorgdagen of tijden vastgelegd. ";
+                leadText = "We hebben geen vaste bezorgdagen; we printen zodra uw bestelling binnenkomt. ";
             } else if (mentionsLocalPlace) {
-                leadText = "Ja, we doen eigen bezorging in IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord (geen vast aantal dagen). ";
+                leadText = "Ja, we doen eigen bezorging in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b>. ";
             } else if (asksForeign) {
-                leadText = "Voor het buitenland is geen vaste regel op de webshop vastgelegd; mail bij vragen gerust naar minimakers3dprint@gmail.com. ";
-            } else if (q.includes("hoofddorp") || q.includes("buiten") || q.includes("haarlem") || q.includes("amsterdam")) {
-                leadText = "Voor plaatsen buiten IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord is er geen eigen bezorging; verzending gaat vanaf €3,95. ";
+                leadText = "Voor verzending naar het buitenland (zoals België of Duitsland) gelden andere tarieven; mail even naar <b>minimakers3dprint@gmail.com</b>, dan kijken we wat mogelijk is. ";
+            } else if (mentionsDutchOutsideCity || q.includes("buiten")) {
+                leadText = "Ja, we verzenden gewoon door heel Nederland (bijvoorbeeld naar Amsterdam) vanaf <b>€3,95</b> (afhankelijk van de grootte van het pakket). ";
             } else if (q.includes("ophalen") || q.includes("afhalen")) {
-                leadText = "Er is geen ophaalpunt op de webshop vermeld; bij vragen kunt u gerust mailen naar minimakers3dprint@gmail.com. ";
+                leadText = "Er is geen standaard ophaalpunt op de webshop vermeld; voor overleg kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>. ";
             } else if (q.includes("track") || q.includes("trace") || q.includes("volgen")) {
-                leadText = "Daar is geen vaste informatie over vastgelegd op de webshop. ";
+                leadText = "Zodra we met uw bestelling bezig zijn en deze versturen, houden we u op de hoogte via uw opgegeven contactgegevens (WhatsApp of e-mail). ";
             }
-
-            const pickupNote = (q.includes("ophalen") || q.includes("afhalen"))
-                ? "• <b>Ophalen:</b> Geen ophaalpunt op de site vermeld; mail bij vragen gerust naar <b>minimakers3dprint@gmail.com</b>.<br>"
-                : "";
-
-            const foreignNote = asksForeign
-                ? "• <b>Buitenland:</b> Geen vaste regel op de webshop vastgelegd; mail gerust naar <b>minimakers3dprint@gmail.com</b>.<br>"
-                : "";
-
-            const trackOrLostNote = (q.includes("track") || q.includes("trace") || q.includes("volgen") || q.includes("kwijt"))
-                ? "• <b>Track &amp; trace / vermist pakket:</b> Geen vaste informatie over vastgelegd; mail bij vragen gerust naar <b>minimakers3dprint@gmail.com</b>.<br>"
-                : "";
 
             return (
                 `${leadText}` +
                 "Printen, verzending en bezorging:<br>" +
-                "• <b>Printen:</b> Wij printen pas zodra we een bestelling krijgen (geen vast aantal dagen).<br>" +
-                "• <b>Verzending:</b> Vanaf <b>€ 3,95</b> (afhankelijk van grootte).<br>" +
-                "• <b>Eigen bezorging:</b> In <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b> (geen vast aantal dagen).<br>" +
-                pickupNote +
-                foreignNote +
-                trackOrLostNote
+                "• <b>Levertijd &amp; printen:</b> Wij printen uw bestelling pas zodra deze binnenkomt (daardoor hebben we geen vaste levertijd in dagen).<br>" +
+                "• <b>Verzending Nederland:</b> Vanaf <b>€3,95</b> (afhankelijk van grootte).<br>" +
+                "• <b>Eigen bezorging:</b> In <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b>."
             );
         }
 
