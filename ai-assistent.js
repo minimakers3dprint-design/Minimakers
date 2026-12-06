@@ -1,4 +1,4 @@
-// Minimakers Slimme AI Assistent v31 (100% Lokaal & Gratis)
+// Minimakers Slimme AI Assistent v32 (100% Lokaal, Gezellig & Gratis)
 document.addEventListener("DOMContentLoaded", () => {
     const whatsappChannelUrl = "https://whatsapp.com/channel/0029VbBbe716rsQy2q04rj1b";
     const youtubeChannelHandle = "@minimakers3d123";
@@ -374,6 +374,170 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     // =========================================================================
+    // GEZELLIGE PRAATJES-ENGINE (VRIENDELIJKE U-VORM + BRUGGETJE NAAR SHOP)
+    // =========================================================================
+
+    function pickRandom(list) {
+        return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function getSmallTalkReply(cleanQ, words) {
+        const who = userMemory.name ? ` <b>${userMemory.name}</b>` : "";
+        const whoComma = userMemory.name ? `, <b>${userMemory.name}</b>` : "";
+        const shopBridge = pickRandom([
+            "Kan ik ondertussen nog ergens mee helpen op de webshop?",
+            "Bent u nog op zoek naar iets leuks of handigs in de shop?",
+            "Zal ik anders iets leuks voor u opzoeken tussen onze 34 3D-prints?",
+            "Laat het gerust weten als ik nog iets voor u mag opzoeken of in uw winkelmand mag zetten!"
+        ]);
+
+        if (/\b(?:goedemorgen|goeiemorgen|morgen)\b/.test(cleanQ) && words.length <= 5) {
+            return pickRandom([
+                `Goedemorgen${who}! Lekker fris begonnen vandaag? ${shopBridge}`,
+                `Een hele goedemorgen${who}! Ik zit er al helemaal klaar voor. ${shopBridge}`,
+                `Goedemorgen${who}! Hopelijk heeft u een fijne start van de dag. ${shopBridge}`
+            ]);
+        }
+        if (/\b(?:goedemiddag|goeiemiddag)\b/.test(cleanQ) && words.length <= 5) {
+            return pickRandom([
+                `Goedemiddag${who}! Gezellig dat u langskomt. ${shopBridge}`,
+                `Een hele goedemiddag${who}! Alles lekker op rolletjes vandaag? ${shopBridge}`
+            ]);
+        }
+        if (/\b(?:goedenavond|goeieavond|goedeavond)\b/.test(cleanQ) && words.length <= 5) {
+            return pickRandom([
+                `Goedenavond${who}! Lekker rustig aan het rondkijken? ${shopBridge}`,
+                `Een hele goedenavond${who}! Gezellig dat u even binnenwipt. ${shopBridge}`
+            ]);
+        }
+        if (/\b(?:welterusten|slaap lekker|ik ga slapen|naar bed)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Alvast welterusten${who}! Slaap lekker en tot een volgende keer op de webshop.`,
+                `Slaap lekker${who}! Mocht u morgen nog een leuke fidget of gadget zoeken, dan sta ik weer voor u klaar.`
+            ]);
+        }
+        if (/\b(?:doei|tot ziens|fijne dag|fijn weekend|fijne avond|later|houdoe|aju)\b/.test(cleanQ) && words.length <= 6) {
+            return pickRandom([
+                `Tot ziens${who}! Een hele fijne dag gewenst en graag tot een volgende keer.`,
+                `Doei${who}! Leuk dat u er even was. Fijne dag verder!`
+            ]);
+        }
+        if (
+            cleanQ.includes("hoe gaat het") || cleanQ.includes("hoe gaat t") || cleanQ.includes("alles goed") ||
+            cleanQ.includes("hoe is het") || cleanQ.includes("hoe voel je je") || cleanQ.includes("lekker bezig") ||
+            cleanQ.includes("hoe staat het leven") || cleanQ.includes("alles lekker")
+        ) {
+            return pickRandom([
+                `Met mij gaat het helemaal top${whoComma}! Lekker digitaal aan het meedenken tussen alle 3D-prints. Hoe gaat het met u? ${shopBridge}`,
+                `Heel goed hoor${whoComma}, dank u wel voor het vragen! Ik heb er weer helemaal zin in vandaag. Hoe is uw dag tot nu toe?`,
+                `Hier draait alles op volle toeren${whoComma}! Gezellig dat u het vraagt. Hoe gaat het met u? ${shopBridge}`
+            ]);
+        }
+        if (/\b(?:met mij gaat het goed|gaat goed|prima|hartstikke goed|super|lekker|top|geweldig)\b/.test(cleanQ) && words.length <= 7) {
+            return pickRandom([
+                `Kijk, dat hoor ik graag${whoComma}! Zo houden. ${shopBridge}`,
+                `Fijn om te horen${whoComma}! Met een goed humeur shopt het extra lekker. ${shopBridge}`,
+                `Helemaal mooi${whoComma}! Daar word ik zelf ook vrolijk van. ${shopBridge}`
+            ]);
+        }
+        if (/\b(?:ik verveel me|verveel me|saai|niks te doen|niets te doen)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Oei, verveling is ook maar saai${whoComma}! Gelukkig hebben we 12 verschillende <b>Fidgets &amp; Toys</b> om lekker mee te klikken of te draaien. Zal ik er een paar laten zien?`,
+                `Daar weet ik wel raad mee${whoComma}! Even lekker friemelen met een <b>Multiclicker</b> (€2,50) of <b>Infinity Cube</b> (€2,00) doet wonderen. Zal ik onze fidgets voor u filteren?`
+            ]);
+        }
+        if (/\b(?:ik ben moe|ben moe|slaaptekort|kapot|geen energie|slaperig)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Rustig aan vandaag${whoComma}! Hopelijk kunt u straks even lekker ontspannen. ${shopBridge}`,
+                `Klinkt alsof u toe bent aan een rustmomentje${whoComma}. Geen haast hoor, kijk lekker op uw gemak rond!`
+            ]);
+        }
+        if (/\b(?:ik ben blij|vrolijk|zin in|enthousiast)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Wat gezellig${whoComma}! Die goede energie werkt aanstekelijk. ${shopBridge}`,
+                `Heerlijk toch${whoComma}! Zullen we die goede bui vieren met iets leuks uit de shop?`
+            ]);
+        }
+        if (/\b(?:stress|druk|drukke dag|hectisch)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Pfoe, even ademhalen${whoComma}! Soms helpt een rustige fidget zoals de <b>Infinity Cube</b> (€2,00) of <b>Gyro Ring</b> (€1,50) om even te ontspannen. Kan ik ergens mee helpen?`,
+                `Wat een drukte${whoComma}! Neem vooral uw tijd hier, ik denk graag rustig met u mee.`
+            ]);
+        }
+        if (/\b(?:grap|grapje|mop|moppen|humor|maak me aan het lachen|iets grappigs)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Waarom heeft een 3D-printer nooit ruzie? Omdat hij alles laagje voor laagje opbouwt! 😄 ${shopBridge}`,
+                `Wat zegt de ene fidget tegen de andere? "Niet zo draaien, ik word er duizelig van!" 😄 ${shopBridge}`,
+                `Waarom zijn onze 3D-geprinte kerstballen zo relaxed? Omdat ze toch niet kunnen breken! 😄 ${shopBridge}`
+            ]);
+        }
+        if (/^(?:haha+|hihi+|hehe+|lol+|lmao+|😂+|😄+|🤣+)$/.test(cleanQ) || (cleanQ.includes("haha") && words.length <= 4)) {
+            return pickRandom([
+                `Haha, gezellig toch${whoComma}! ${shopBridge}`,
+                `Mooi dat u erom kunt lachen${whoComma}! ${shopBridge}`
+            ]);
+        }
+        if (/\b(?:goede bot|slimme bot|leuke bot|je bent leuk|je bent aardig|je bent grappig|wat gezellig|super behulpzaam|lekker bezig|topper|held)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Dank u wel${whoComma}, daar krijg ik bijna digitale rode wangen van! ${shopBridge}`,
+                `Wat aardig van u${whoComma}! Ik doe mijn best om het hier een beetje gezellig te houden. ${shopBridge}`,
+                `Haha, dank u wel${whoComma}! Samen maken we er een mooi bezoek van. ${shopBridge}`
+            ]);
+        }
+        if (/\b(?:ben je een robot|ben je een ai|ben je echt|ben je een mens|wie ben jij|wat ben jij)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Ik ben de digitale assistent van <b>Minimakers</b>${whoComma} — dus geen mens van vlees en bloed, maar wel altijd vrolijk en 24/7 wakker! ${shopBridge}`,
+                `Ik ben een slimme stukje code op de webshop van Noah en Melle${whoComma}. Geen koffie nodig, altijd klaar om te helpen! ${shopBridge}`
+            ]);
+        }
+        if (/\b(?:slaap je|eet je|drink je|heb je hobby|wat doe je in je vrije tijd|verveel jij je)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Ik slaap nooit, ik tel 's nachts stiekem alle 34 producten en 9 kleuren na! ${shopBridge}`,
+                `Mijn grootste hobby is klanten helpen kiezen tussen al die leuke fidgets en gadgets${whoComma}. ${shopBridge}`
+            ]);
+        }
+        if (/\b(?:het regent|regen|slecht weer|koud buiten|zon schijnt|lekker weer|mooi weer)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Met dat weer is het binnen op de bank rondsnuffelen op een webshop eigenlijk het allerbeste plan${whoComma}! ${shopBridge}`,
+                `Ja, het weer doet lekker zijn eigen zin! Gelukkig zit u hier heerlijk droog achter uw scherm${whoComma}. ${shopBridge}`
+            ]);
+        }
+        if (/\b(?:weekend|vrijdag|zaterdag|zondag|maandag|vakantie)\b/.test(cleanQ) && words.length <= 7 && !cleanQ.includes("bezorg")) {
+            return pickRandom([
+                `Altijd fijn om even bij te komen en lekker rond te kijken${whoComma}! ${shopBridge}`,
+                `Heerlijk toch${whoComma}! Hebt u nog leuke plannen, of bent u gewoon gezellig aan het rondkijken?`
+            ]);
+        }
+        if (/\b(?:koffie|thee|honger|eten|lunch|avondeten|chips|pistache|snoep)\b/.test(cleanQ) && words.length <= 7 && !cleanQ.includes("bowl") && !cleanQ.includes("pringles")) {
+            return pickRandom([
+                `Klinkt goed${whoComma}! (En mocht u straks pistachenootjes of Pringles pakken: daar hebben we heel toevallig de <b>Pistache Bowl</b> en <b>Pringles Tray</b> voor 😉). ${shopBridge}`,
+                `Eet of drink smakelijk alvast${whoComma}! Kijk ondertussen gerust even rond.`
+            ]);
+        }
+        if (/\b(?:huiswerk|toets|leren|studeren|pauze|op school|op werk)\b/.test(cleanQ) && words.length <= 7 && !cleanQ.includes("50") && !cleanQ.includes("korting")) {
+            return pickRandom([
+                `Even een korte pauze is altijd slim${whoComma}! Daarna kunt u er weer fris tegenaan. ${shopBridge}`,
+                `Succes daarmee${whoComma}! En mocht u iets zoeken om tussendoor even mee te friemelen, dan weet u mij te vinden.`
+            ]);
+        }
+        if (/\b(?:3d printen is cool|3d printen is gaaf|vind 3d printen leuk|hou van 3d)\b/.test(cleanQ)) {
+            return pickRandom([
+                `Ja, gaaf hè${whoComma}! Het blijft bijzonder hoe je van een digitaal ontwerp ineens iets echts in uw handen heeft. ${shopBridge}`,
+                `Helemaal mee eens${whoComma}! Elke keer weer leuk om te zien hoe zo'n print laagje voor laagje ontstaat. ${shopBridge}`
+            ]);
+        }
+        if (["ok", "oke", "oké", "top", "nice", "cool", "gaaf", "leuk", "duidelijk", "snap ik", "prima", "goed", "gezellig", "zeker", "ja", "tuurlijk"].includes(cleanQ)) {
+            return pickRandom([
+                `Helemaal goed${whoComma}! ${shopBridge}`,
+                `Top${whoComma}! Zeg het maar als u nog een vraag heeft of ergens naar wilt kijken.`,
+                `Mooi zo${whoComma}! Waar kan ik u nu nog mee van dienst zijn?`
+            ]);
+        }
+
+        return null;
+    }
+
+    // =========================================================================
     // KEUZEHULP & INTERACTIEVE DOORVRAAG-WIZARD (ALLEEN BIJ ECHTE TWIJFEL-ZINNEN)
     // =========================================================================
 
@@ -383,7 +547,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "ik wil wat kopen maar weet niet wat",
         "ik wil iets kopen maar weet niet wat",
         "ik wil graag wat kopen maar ik weet niet wat",
-        "ik wil graag iets kopen maar weet niet wat",
+        "ik wil graag iets kopen maar ik weet niet wat",
         "ik weet niet wat ik moet kopen",
         "ik weet niet wat ik zal kopen",
         "ik weet niet wat ik zou kopen",
@@ -591,7 +755,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const who = userMemory.name ? `, ${userMemory.name}` : "";
         return (
-            `Ik help u graag om het juiste product te vinden${who}. Ik stel u even <b>3 korte vragen</b> (typ <i>"stop"</i> als u wilt stoppen).<br><br>` +
+            `Ik help u graag om het juiste product te vinden${who}! Ik stel u even <b>3 gezellige korte vragen</b> (typ <i>"stop"</i> als u wilt stoppen).<br><br>` +
             `<b>Vraag 1 van 3:</b> Waar bent u vooral naar op zoek?` +
             renderAdvisorButtons([
                 { label: "🧩 Iets om mee te friemelen (Fidgets)", value: "fidget" },
@@ -774,7 +938,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (isWizardStopCommand(lower)) {
             advisorState = null;
-            return "Geen probleem, ik heb de keuzehulp gestopt. Waarmee kan ik u verder helpen?";
+            return "Geen probleem, ik heb de keuzehulp gestopt! Waarmee kan ik u verder helpen?";
         }
 
         if (advisorState.step === "category") {
@@ -925,7 +1089,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const candidate = m[1].trim();
                 const blockedNames = [
                     "een", "de", "het", "blij", "moe", "klaar", "terug", "hier",
-                    "op", "zoek", "aan", "benieuwd", "nieuw", "boos", "vrolijk", "er", "wat", "iets"
+                    "op", "zoek", "aan", "benieuwd", "nieuw", "boos", "vrolijk", "er", "wat", "iets", "ziek", "druk"
                 ];
                 if (!blockedNames.includes(candidate.toLowerCase())) {
                     const formatted = candidate.charAt(0).toUpperCase() + candidate.slice(1).toLowerCase();
@@ -974,7 +1138,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return (
                 "Graag geef ik u wat informatie over de bezorging:<br>" +
                 "• We printen pas zodra we een bestelling binnenkrijgen.<br>" +
-                "• Eigen bezorging geldt in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b> (geen vast aantal dagen); daarbuiten gaat verzending vanaf <b>€3,95</b>."
+                "• Eigen bezorging geldt in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b>; daarbuiten gaat verzending in Nederland vanaf <b>€3,95</b>."
             );
         }
         if (q.includes("eigen ontwerp") || q.includes("maatwerk") || q.includes("cadeau")) {
@@ -1020,7 +1184,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <button class="mm-quick-btn" data-q="Laat alleen fidgets zien">🧩 Fidgets</button>
             </div>
             <form id="mm-ai-form">
-                <input type="text" id="mm-ai-input" placeholder="Vraag iets, zeg je naam of typ: help me kiezen..." autocomplete="off" />
+                <input type="text" id="mm-ai-input" placeholder="Klets gezellig of vraag iets over de shop..." autocomplete="off" />
                 <button type="submit" id="mm-ai-send">Stuur</button>
             </form>
         </div>
@@ -1044,8 +1208,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const greetingNamePart = userMemory.name ? `Hallo <b>${userMemory.name}</b>,` : "Hallo,";
     addMessage(
-        `${greetingNamePart} welkom bij de <b>Minimakers Assistent</b>.<br>` +
-        "Stel gerust een vraag over onze producten, prijzen, kleuren, bezorging of wie er achter Minimakers zit. Weet u nog niet wat u wilt kopen? Zeg dan bijvoorbeeld <i>\"ik wil wat kopen maar ik weet niet wat\"</i>, dan help ik u kiezen.",
+        `${greetingNamePart} gezellig dat u er bent bij <b>Minimakers</b>!<br>` +
+        "U kunt gewoon een gezellig praatje maken, vragen stellen over onze producten, prijzen, kleuren of bezorging, of zeggen <i>\"help me kiezen\"</i> als u nog twijfelt.",
         "bot"
     );
 
@@ -1258,7 +1422,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (el) {
                 el.click();
                 el.scrollIntoView({ behavior: "smooth", block: "center" });
-                return "Ik heb het winkelwagentje voor u geopend.";
+                return "Ik heb het winkelwagentje voor u geopend!";
             }
         }
 
@@ -1271,7 +1435,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (textMatch) {
             textMatch.click();
             textMatch.scrollIntoView({ behavior: "smooth", block: "center" });
-            return "Ik heb het winkelwagentje voor u geopend.";
+            return "Ik heb het winkelwagentje voor u geopend!";
         }
 
         const cartSection = document.querySelector("#cart, #winkelmand, #cart-modal, #cartModal, .cart-drawer, .cart-section");
@@ -1279,7 +1443,7 @@ document.addEventListener("DOMContentLoaded", () => {
             cartSection.classList.add("open", "active", "show");
             cartSection.style.display = "block";
             cartSection.scrollIntoView({ behavior: "smooth", block: "start" });
-            return "Ik ben naar het winkelwagentje gegaan.";
+            return "Ik ben naar het winkelwagentje gegaan!";
         }
 
         return "De winkelmand is geopend op de pagina.";
@@ -1329,7 +1493,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         return (
-            `Ik heb <b>${qty}× ${prod.name}</b> in de kleur <b>${chosenColorText}</b> (${prod.priceText}) aan de winkelmand toegevoegd.<br>` +
+            `Ik heb <b>${qty}× ${prod.name}</b> in de kleur <b>${chosenColorText}</b> (${prod.priceText}) aan de winkelmand toegevoegd!<br>` +
             `<button type="button" data-mm-action="open-cart" style="margin-top:6px;padding:4px 10px;border-radius:6px;border:none;background:#16a34a;color:#fff;cursor:pointer;">Bekijk winkelmand</button>`
         );
     }
@@ -1346,7 +1510,7 @@ document.addEventListener("DOMContentLoaded", () => {
         saveStoredCart(cart);
         refreshCartUI();
         lastCartProduct = prod;
-        return `Ik heb de kleur van de <b>${prod.name}</b> in de winkelmand voor u aangepast naar <b>${newColorText}</b>.`;
+        return `Ik heb de kleur van de <b>${prod.name}</b> in de winkelmand voor u aangepast naar <b>${newColorText}</b>!`;
     }
 
     function resolveColorChangeTarget(explicitMatches) {
@@ -1837,10 +2001,9 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Altijd direct stoppen van wizard toestaan (ook als gebruiker nog niet in wizard zat)
         if (isWizardStopCommand(cleanQ) && (advisorState || cleanQ.includes("keuzehulp") || cleanQ.includes("wizard"))) {
             advisorState = null;
-            return "Geen probleem, ik heb de keuzehulp gestopt. Waarmee kan ik u verder helpen?";
+            return "Geen probleem, ik heb de keuzehulp gestopt! Waarmee kan ik u verder helpen?";
         }
 
         if (advisorState) {
@@ -1862,21 +2025,20 @@ document.addEventListener("DOMContentLoaded", () => {
             ((q.includes("voeg") && q.includes("toe")) ||
             ((q.includes("zet") || q.includes("doe") || q.includes("stop") || q.includes("leg") || /\bkoop\b/.test(cleanQ) || (q.includes("wil") && q.includes("kopen"))) && (q.includes("winkelmand") || q.includes("winkelwagen") || q.includes("mandje") || directMatches.length > 0)));
 
-        // Geheugen-commando's
         const savedNewName = extractAndSaveUserName(rawQuery);
         extractStylePreference(cleanQ);
 
         if (cleanQ.includes("vergeet mijn naam") || cleanQ.includes("vergeet geheugen") || cleanQ.includes("wis geheugen") || cleanQ.includes("reset geheugen")) {
             userMemory = { name: null, stylePrefs: [], questions: [] };
             saveMemory();
-            return "Ik heb uw opgeslagen naam en eerdere berichten gewist.";
+            return "Helemaal geregeld, ik heb uw opgeslagen naam en eerdere berichten gewist!";
         }
 
         if (cleanQ.includes("wat is mijn naam") || cleanQ.includes("hoe heet ik") || cleanQ.includes("weet je mijn naam")) {
             if (userMemory.name) {
-                return `U heet <b>${userMemory.name}</b>. Wilt u dat ik uw naam vergeet? Typ dan gerust <i>"vergeet mijn naam"</i>.`;
+                return `U heet <b>${userMemory.name}</b>! Wilt u dat ik uw naam vergeet? Typ dan gerust <i>"vergeet mijn naam"</i>.`;
             }
-            return "U heeft uw naam nog niet genoemd. U kunt bijvoorbeeld zeggen: <i>\"Ik heet Noah\"</i>.";
+            return "U heeft uw naam nog niet genoemd. Zeg bijvoorbeeld <i>\"Ik heet Noah\"</i>, dan onthoud ik die voor u!";
         }
 
         if (cleanQ.includes("wat heb ik eerder gevraagd") || cleanQ.includes("mijn vragen") || cleanQ.includes("wat onthoud je")) {
@@ -1897,35 +2059,33 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (savedNewName && words.length <= 5) {
-            return `Aangenaam kennis te maken, <b>${savedNewName}</b>. Ik heb uw naam onthouden (u kunt op elk moment <i>"vergeet mijn naam"</i> typen om dit te wissen). Waarmee kan ik u helpen?`;
+            return `Wat gezellig om kennis te maken, <b>${savedNewName}</b>! Ik heb uw naam onthouden (typ <i>"vergeet mijn naam"</i> als u dat wilt wissen). Waarmee kan ik u vandaag helpen?`;
         }
 
-        // Klachten & ontevredenheid
         if (isAngryOrComplaintQuery(cleanQ)) {
             return (
-                "Het spijt me te horen dat u ontevreden bent. " +
+                "Wat vervelend om te horen dat u ontevreden bent. " +
                 "U kunt uw klacht of melding direct sturen naar <b>minimakers3dprint@gmail.com</b>, zodat we dit netjes voor u kunnen oppakken."
             );
         }
 
-        // Dagelijkse uitspraken
-        if (
-            cleanQ.includes("hoe gaat het") || cleanQ.includes("hoe gaat t") || cleanQ.includes("alles goed") ||
-            cleanQ.includes("hoe is het met jou") || cleanQ.includes("hoe voel je je")
-        ) {
-            const who = userMemory.name ? `, ${userMemory.name}` : "";
-            return `Het gaat goed${who}, dank u wel voor het vragen. Waarmee kan ik u vandaag helpen op de webshop?`;
+        // Gezellige praatjes-engine (als er geen specifiek product wordt genoemd)
+        if (directMatches.length === 0 && !wantsAddToCart) {
+            const smallTalk = getSmallTalkReply(cleanQ, words);
+            if (smallTalk) {
+                return smallTalk;
+            }
         }
 
         if (cleanQ.includes("ik heb haast") || cleanQ.includes("snel antwoord")) {
             return (
-                "Natuurlijk, hier het korte overzicht: <b>34 producten</b> (€1,00 – €10,00), <b>9 kleuren</b>, eigen bezorging in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b> en verzending vanaf <b>€3,95</b>. Waarmee kan ik u helpen?"
+                "Geen probleem, dan houden we het lekker vlot: <b>34 producten</b> (€1,00 – €10,00), <b>9 kleuren</b>, eigen bezorging in <b>IJmuiden, Driehuis, Velserbroek &amp; Santpoort-Noord</b> en verzending in Nederland vanaf <b>€3,95</b>. Waar kan ik u mee helpen?"
             );
         }
 
         if (cleanQ.includes("ben je slim") || cleanQ.includes("wat kan jij") || cleanQ.includes("wat kan je allemaal") || cleanQ.includes("wat doe jij")) {
             return (
-                "Ik help u graag verder op de Minimakers webshop:<br>" +
+                "Ik kan gezellig met u kletsen én u helpen op de Minimakers webshop:<br>" +
                 "• Antwoord geven over wie er achter Minimakers zit, onze <b>34 producten</b>, prijzen, <b>9 kleuren</b>, PLA en bezorging<br>" +
                 "• Doorvragen met een interactieve <b>keuzehulp</b> om een passend product voor u te vinden<br>" +
                 "• Uw naam en eerdere berichten onthouden (en op verzoek weer wissen)<br>" +
@@ -2244,7 +2404,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Openingstijden-vragen apart afhandelen
         if (/\b(?:hoe laat|openingstijd|openingstijden|geopend|openen|sluiten)\b/.test(cleanQ)) {
             return (
                 "We hebben geen fysieke winkel met vaste openingstijden; de webshop is altijd online te bezoeken. " +
@@ -2252,14 +2411,12 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Speciale verpakkingen / cadeauverpakking apart afhandelen (voor wizard/producten)
         if (q.includes("inpak") || q.includes("cadeauverpakking") || q.includes("speciale verpakking") || q.includes("verpakking")) {
             return (
                 "Voor speciale verpakkingen (zoals een cadeauverpakking) kunt u een e-mail sturen naar <b>minimakers3dprint@gmail.com</b>, dan kijken we samen naar de mogelijkheden."
             );
         }
 
-        // Materiaal, veiligheid, vaatwasser, magnetron (vóór vergelijking, zodat "vaatwasser of magnetron" nooit gaat vergelijken)
         if (
             q.includes("vaatwasser") || q.includes("afwassen") || q.includes("handafwas") ||
             q.includes("schoonmaken") || q.includes("voedselveilig") || q.includes("magnetron") ||
@@ -2273,7 +2430,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Eigen ontwerp, maatwerk & grote aantallen (bijv. 50 stuks voor school)
         if (
             q.includes("eigen ontwerp") || q.includes("maatwerk") || q.includes("logo") || q.includes("stl") ||
             q.includes("200 stuks") || q.includes("50 stuks") || q.includes("bulk") ||
@@ -2284,7 +2440,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Wie zit er achter Minimakers & over Minimakers
         const aboutMinimakersQuery =
             q.includes("wie zit er achter") || q.includes("wie is er achter") || q.includes("wie zit achter") ||
             q.includes("wie is achter") || q.includes("wie zijn de makers") || q.includes("wie heeft minimakers") ||
@@ -2391,7 +2546,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Goedkoopste EN duurste samen in één vraag
         const asksCheapest = q.includes("goedkoopst") || q.includes("laagste prijs");
         const asksMostExpensive = q.includes("duurst") || q.includes("hoogste prijs") || q.includes("meest prijzig");
 
@@ -2404,7 +2558,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Vergelijking + lastComparedPair
         const isComparisonQuery =
             q.includes("vergelijk") || q.includes("verschil") || q.includes("beter") || q.includes("groter") ||
             (directMatches.length >= 2 && (q.includes(" en ") || q.includes(" vs ") || q.includes(" versus ") || q.includes("of")));
@@ -2698,7 +2851,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Kortingscode-regels: AI geeft nooit kortingscodes of percentages
         if (
             cleanQ.includes("kortingscode") || q.includes("korting") || q.includes("coupon") ||
             q.includes("nieuwtje") || q.includes("combineren") || /\b(FEESTDAGEN|VRIENDENKORTING)\b/i.test(rawQuery)
@@ -2951,19 +3103,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 .map(p => `• <b>${p.name}</b> (${p.priceText}) – ${p.desc}`)
                 .join("<br>");
             return (
-                "Alle fidgets zijn goed voor concentratie. Vinden wij.<br><br>" +
+                "Alle fidgets zijn goed voor concentratie. Vinden wij!<br><br>" +
                 "Bekijk onze <b>Fidgets &amp; Toys</b>:<br>" +
                 fidgetList
             );
         }
 
-        if (words.length <= 3 && words.some(w => ["hoi", "hallo", "hey", "hi", "goedendag", "yo"].includes(w))) {
+        if (words.length <= 4 && words.some(w => ["hoi", "hallo", "hey", "hi", "goedendag", "yo"].includes(w))) {
             const who = userMemory.name ? ` <b>${userMemory.name}</b>` : "";
-            return `Hallo${who}, waarmee kan ik u vandaag helpen?`;
+            return pickRandom([
+                `Hallo${who}! Gezellig dat u er bent. Waarmee kan ik u vandaag helpen?`,
+                `Hoi${who}! Welkom bij Minimakers. Zeg het maar, waar bent u naar op zoek?`,
+                `Hallo${who}! Leuk dat u even langskomt. Kan ik ergens mee helpen op de webshop?`
+            ]);
         }
-        if (words.length <= 3 && words.some(w => ["bedankt", "dankjewel", "thanks", "top"].includes(w))) {
+        if (words.length <= 4 && words.some(w => ["bedankt", "dankjewel", "thanks", "top"].includes(w))) {
             const who = userMemory.name ? `, ${userMemory.name}` : "";
-            return `Graag gedaan${who}. Laat het gerust weten als ik u nog ergens mee kan helpen.`;
+            return pickRandom([
+                `Graag gedaan${who}! Laat het gerust weten als ik nog ergens mee kan helpen.`,
+                `Heel graag gedaan${who}! Altijd gezellig om mee te denken.`,
+                `Geen dank hoor${who}! Roep maar als u nog iets wilt weten.`
+            ]);
         }
 
         if (cleanQ.includes("winkelmand") || cleanQ.includes("mandje")) {
@@ -2989,7 +3149,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Retourneren en garantie (netjes geformuleerd)
         if (q.includes("retour") || q.includes("terugsturen") || q.includes("garantie") || q.includes("kapot")) {
             return (
                 "Wij doen helaas niet aan retourneren en garantie, omdat alles speciaal voor u op bestelling wordt 3D-geprint. " +
@@ -3231,7 +3390,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return (
             "Dat weet ik niet zeker en wil ik niet gokken; voor specifieke vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>.<br>" +
-            "Ik help u wel graag verder met vragen over wie er achter Minimakers zit, onze 34 producten, vergelijkingen, prijzen, 9 kleuren, PLA, bezorging of onze keuzehulp (typ <i>\"help me kiezen\"</i>), of opdrachten zoals <i>\"Ik heet Noah\"</i>, <i>\"ga naar het winkelwagentje\"</i> of <i>\"voeg de multiclicker in zwart toe\"</i>."
+            "Ik klets graag gezellig met u mee of help u met vragen over onze 34 producten, vergelijkingen, prijzen, 9 kleuren, PLA, bezorging of onze keuzehulp (typ <i>\"help me kiezen\"</i>)!"
         );
     }
 
