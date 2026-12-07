@@ -88,7 +88,7 @@
         </div>
     </section>
 
-    <!-- Zoekbalk, Categoriefilter & Sortering -->
+    <!-- Zoekbalk, Categoriefilter, Snelle Chips & Sortering -->
     <section class="controls-section">
         <div class="container">
             <div class="filter-card">
@@ -115,6 +115,13 @@
                         <option value="price-asc">Prijs: laag naar hoog</option>
                         <option value="price-desc">Prijs: hoog naar laag</option>
                     </select>
+                </div>
+
+                <div id="category-chips" class="category-chips" role="group" aria-label="Snelle categoriefilters">
+                    <button type="button" class="category-chip active" data-category="alle">Alles</button>
+                    <button type="button" class="category-chip" data-category="Feestdagen">🎄 Feestdagen</button>
+                    <button type="button" class="category-chip" data-category="fidgets">🧩 Fidgets</button>
+                    <button type="button" class="category-chip" data-category="gadgets">⚙️ Gadgets</button>
                 </div>
             </div>
         </div>
@@ -884,12 +891,15 @@
         </div>
     </main>
 
-    <!-- VERGROOT PRODUCTSCHERM (TELEFOONVRIENDELIJK MET BOVEN- EN ONDERKNOP) -->
+    <!-- VERGROOT PRODUCTSCHERM -->
     <div id="product-detail-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-product-title">
         <div class="product-detail-panel">
             <div class="product-detail-topbar">
                 <button type="button" class="detail-back-btn" data-detail-back>&larr; Terug naar producten</button>
-                <button type="button" id="detail-share-btn" class="detail-share-btn">🔗 Kopieer link</button>
+                <div class="detail-topbar-actions">
+                    <button type="button" id="detail-open-cart-btn" class="detail-cart-quick-btn">🛒 Winkelmand (<span id="detail-cart-count">0</span>)</button>
+                    <button type="button" id="detail-share-btn" class="detail-share-btn">🔗 Kopieer link</button>
+                </div>
             </div>
             <div class="product-detail-body">
                 <div class="product-detail-media">
@@ -901,6 +911,7 @@
                     <div id="detail-product-price" class="detail-price"></div>
                     <p id="detail-product-description" class="detail-description"></p>
                     <div id="detail-controls" class="detail-controls"></div>
+                    <p id="detail-feedback-msg" class="inline-feedback" role="status" aria-live="polite"></p>
                     <button type="button" id="detail-add-to-cart-btn" class="detail-add-btn">In winkelmand</button>
                     <div class="detail-meta-notes">
                         • Wij printen pas zodra uw bestelling binnenkomt.<br>
@@ -944,6 +955,7 @@
             <p class="empty-cart-msg">Je winkelmand is nog leeg.</p>
         </div>
         <div class="cart-footer">
+            <p id="cart-feedback-msg" class="inline-feedback" role="status" aria-live="polite"></p>
             <div class="cart-total">
                 <span>Totaal:</span>
                 <span id="cart-total-price">€0,00</span>
@@ -982,6 +994,7 @@
                     <button type="button" id="apply-coupon-btn" class="btn btn-secondary">Toepassen</button>
                 </div>
                 <p id="coupon-message" class="coupon-message"></p>
+                <p id="checkout-feedback-msg" class="inline-feedback" role="status" aria-live="polite"></p>
 
                 <div class="review-total-box">
                     <span>Totaalbedrag:</span>

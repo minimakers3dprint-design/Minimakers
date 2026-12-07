@@ -4,6 +4,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const PENDING_ORDER_KEY = 'minimakers_pending_order_v1';
     const CART_STORAGE_KEY = 'minimakers_cart';
 
+    const COLOR_SWATCHES = {
+        'Zwart': '#111827',
+        'Wit': '#f8fafc',
+        'Rood': '#dc2626',
+        'Lichtgroen': '#4ade80',
+        'Oranje': '#f97316',
+        'Donkerblauw': '#1d4ed8',
+        'Lichtblauw': '#38bdf8',
+        'Grijs': '#9ca3af',
+        'Bruin': '#78350f',
+    };
+
     const VALID_COUPONS = {
         'VRIENDENKORTING': { percentage: 5, fixedAmount: 0, label: '5% korting' },
         'FEESTDAGEN': { percentage: 10, fixedAmount: 0, label: '10% korting' },
@@ -56,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('search-input');
     const categorySelect = document.getElementById('category-select');
     const sortSelect = document.getElementById('sort-select');
+    const categoryChipsContainer = document.getElementById('category-chips');
     const productGrid = document.querySelector('.products-grid');
     const productsMainSection = document.getElementById('producten') || document.querySelector('main.main-content');
 
@@ -66,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cartItemsContainer = document.getElementById('cart-items-container');
     const cartTotalPrice = document.getElementById('cart-total-price');
     const cartBadge = document.getElementById('cart-badge');
+    const cartFeedbackMsg = document.getElementById('cart-feedback-msg');
     const checkoutBtn = document.getElementById('checkout-btn');
 
     const choiceModal = document.getElementById('choice-modal');
@@ -79,6 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkoutStep2 = document.getElementById('checkout-step-2');
     const checkoutReviewItems = document.getElementById('checkout-review-items');
     const reviewTotalPrice = document.getElementById('review-total-price');
+    const checkoutFeedbackMsg = document.getElementById('checkout-feedback-msg');
     const backToShopBtn = document.getElementById('back-to-shop-btn');
     const proceedToStep2Btn = document.getElementById('proceed-to-step-2-btn');
     const backToStep1Btn = document.getElementById('back-to-step-1-btn');
@@ -100,6 +115,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const submitBtn = document.getElementById('submit-order-btn');
 
     const detailOverlay = document.getElementById('product-detail-overlay');
+    const detailOpenCartBtn = document.getElementById('detail-open-cart-btn');
+    const detailCartCount = document.getElementById('detail-cart-count');
     const detailShareBtn = document.getElementById('detail-share-btn');
     const detailImg = document.getElementById('detail-product-image');
     const detailCat = document.getElementById('detail-product-category');
@@ -107,6 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const detailPrice = document.getElementById('detail-product-price');
     const detailDesc = document.getElementById('detail-product-description');
     const detailControls = document.getElementById('detail-controls');
+    const detailFeedbackMsg = document.getElementById('detail-feedback-msg');
 
     let activeDetailCard = null;
     let activeSelectPairs = [];
@@ -147,6 +165,13 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/^-+|-+$/g, '');
     }
 
+    function setFeedbackMessage(el, message, isError = true) {
+        if (!el) return;
+        el.textContent = message || '';
+        el.classList.toggle('error', Boolean(message && isError));
+        el.classList.toggle('success', Boolean(message && !isError));
+    }
+
     function calculateTotals() {
         const subtotal = cart.reduce(
             (sum, item) => sum + getEffectiveUnitPrice(item) * (Math.max(1, Number(item.quantity) || 1)),
@@ -167,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // === ZOEKEN, FILTEREN EN SORTEREN ===
+    // === ZOEKEN, FILTEREN, CHIPS & SORTEREN ===
     const initialGridNodes = productGrid ? Array.from(productGrid.children) : [];
     initialGridNodes.forEach((node, idx) => {
         node.dataset.initialIndex = String(idx);
@@ -181,12 +206,23 @@ document.addEventListener('DOMContentLoaded', () => {
         return Number.isFinite(parsed) ? parsed : Number.POSITIVE_INFINITY;
     }
 
+    function syncCategoryChips(selectedCategory) {
+        if (!categoryChipsContainer) return;
+        categoryChipsContainer.querySelectorAll('.category-chip').forEach(chip => {
+            const isMatch = chip.getAttribute('data-category') === selectedCategory;
+            chip.classList.toggle('active', isMatch);
+            chip.setAttribute('aria-pressed', String(isMatch));
+        });
+    }
+
     function applyFilterAndSort() {
         if (!productGrid) return;
 
         const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
         const selectedCategory = categorySelect ? categorySelect.value : 'alle';
         const sortMode = sortSelect ? sortSelect.value : 'default';
+
+        syncCategoryChips(selectedCategory);
 
         const cards = Array.from(productGrid.querySelectorAll('.product-card'));
         const categoryHeaders = Array.from(productGrid.querySelectorAll('.category-header'));
@@ -235,8 +271,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (categorySelect) categorySelect.addEventListener('change', applyFilterAndSort);
     if (sortSelect) sortSelect.addEventListener('change', applyFilterAndSort);
 
+    if (categoryChipsContainer) {
+        categoryChipsContainer.addEventListener('click', event => {
+            const chip = event.target.closest('.category-chip');
+            if (!chip) return;
+            const cat = chip.getAttribute('data-category') || 'alle';
+            if (categorySelect) {
+                categorySelect.value = cat;
+            }
+            applyFilterAndSort();
+        });
+    }
+
     // === WINKELMAND OPENEN / SLUITEN / BIJWERKEN ===
     function openCart() {
+        setFeedbackMessage(cartFeedbackMsg, '');
         cartOverlay?.classList.add('open');
         cartSidebar?.classList.add('open');
         document.body.classList.add('cart-open');
@@ -261,6 +310,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         cartItemsContainer.innerHTML = '';
 
+        const totalQty = cart.reduce((sum, item) => sum + (Math.max(1, Number(item.quantity) || 1)), 0);
+        if (detailCartCount) detailCartCount.textContent = String(totalQty);
+
         if (cart.length === 0) {
             cartItemsContainer.innerHTML = '<p class="empty-cart-msg">Je winkelmand is nog leeg.</p>';
             if (cartBadge) cartBadge.textContent = '0';
@@ -269,6 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        setFeedbackMessage(cartFeedbackMsg, '');
         let total = 0;
 
         cart.forEach((item, index) => {
@@ -324,9 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (cartBadge) {
-            cartBadge.textContent = String(
-                cart.reduce((sum, item) => sum + (Math.max(1, Number(item.quantity) || 1)), 0)
-            );
+            cartBadge.textContent = String(totalQty);
         }
 
         saveCart();
@@ -379,11 +430,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // === VERGROOT PRODUCTSCHERM (TELEFOONVRIENDELIJK) ===
+    // === VERGROOT PRODUCTSCHERM ===
+    function updateSwatchDot(dotEl, colorName) {
+        if (!dotEl) return;
+        const hex = COLOR_SWATCHES[colorName] || '#cbd5e1';
+        dotEl.style.backgroundColor = hex;
+        dotEl.classList.toggle('is-light', colorName === 'Wit');
+    }
+
     function openProductDetail(card) {
         if (!card || !detailOverlay) return;
         activeDetailCard = card;
         activeSelectPairs = [];
+        setFeedbackMessage(detailFeedbackMsg, '');
 
         const titleEl = card.querySelector('.product-title');
         const priceEl = card.querySelector('.price-tag');
@@ -421,6 +480,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const lbl = document.createElement('label');
                 lbl.textContent = labelText;
 
+                const pickerWrap = document.createElement('div');
+                pickerWrap.className = 'detail-color-picker';
+
+                const swatchDot = document.createElement('span');
+                swatchDot.className = 'color-swatch-dot';
+                swatchDot.setAttribute('aria-hidden', 'true');
+
                 const sel = document.createElement('select');
                 sel.className = 'detail-select';
                 Array.from(cardSel.options).forEach(opt => {
@@ -431,17 +497,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     sel.appendChild(newOpt);
                 });
 
+                updateSwatchDot(swatchDot, sel.value);
+
                 sel.addEventListener('change', () => {
                     cardSel.value = sel.value;
+                    updateSwatchDot(swatchDot, sel.value);
                     cardSel.dispatchEvent(new Event('change', { bubbles: true }));
                 });
 
-                row.append(lbl, sel);
+                pickerWrap.append(swatchDot, sel);
+                row.append(lbl, pickerWrap);
                 detailControls.appendChild(row);
                 activeSelectPairs.push({ cardSel, detailSel: sel });
             });
 
-            // Graveeroptie (+ €1,00)
+            // Graveeroptie (+ €1,00) met duidelijke prijsopbouw
             const engraveBox = document.createElement('div');
             engraveBox.className = 'detail-field-row detail-engrave-box';
 
@@ -466,7 +536,15 @@ document.addEventListener('DOMContentLoaded', () => {
             engraveInput.placeholder = 'Vul de naam in om te graveren...';
             engraveInput.className = 'detail-qty-input';
 
-            engraveInputWrap.appendChild(engraveInput);
+            const engravePricingNote = document.createElement('p');
+            engravePricingNote.className = 'detail-pricing-breakdown';
+            engravePricingNote.textContent = `Prijsopbouw: ${priceText} + ${formatPrice(ENGRAVE_SURCHARGE)} gravering per stuk`;
+
+            engraveInput.addEventListener('input', () => {
+                setFeedbackMessage(detailFeedbackMsg, '');
+            });
+
+            engraveInputWrap.append(engraveInput, engravePricingNote);
             engraveBox.append(checkWrap, engraveInputWrap);
             detailControls.appendChild(engraveBox);
 
@@ -487,6 +565,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             engraveCheckbox.addEventListener('change', () => {
+                setFeedbackMessage(detailFeedbackMsg, '');
                 engraveInputWrap.style.display = engraveCheckbox.checked ? 'block' : 'none';
                 if (engraveCheckbox.checked) {
                     engraveInput.focus();
@@ -526,6 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function closeProductDetail(shouldScrollToProducts = false) {
         const wasOpen = Boolean(detailOverlay?.classList.contains('open'));
+        setFeedbackMessage(detailFeedbackMsg, '');
         detailOverlay?.classList.remove('open');
         document.body.style.overflow = '';
         activeDetailCard = null;
@@ -548,6 +628,13 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     }
+
+    detailOpenCartBtn?.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        closeProductDetail(false);
+        openCart();
+    });
 
     document.addEventListener('click', event => {
         const detailBackTrigger = event.target.closest('[data-detail-back]');
@@ -577,8 +664,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const engravedName = activeEngraveInput ? activeEngraveInput.value.trim() : '';
 
             if (wantsEngrave && !engravedName) {
-                alert('Vul eerst de naam in die u wilt laten graveren (of vink graveren weer uit).');
-                activeEngraveInput.focus();
+                setFeedbackMessage(
+                    detailFeedbackMsg,
+                    'Vul eerst in welke naam we moeten graveren (of vink graveren weer uit).',
+                    true
+                );
+                activeEngraveInput?.focus();
                 return;
             }
 
@@ -634,7 +725,7 @@ document.addEventListener('DOMContentLoaded', () => {
             detailShareBtn.textContent = '✓ Link gekopieerd!';
             setTimeout(() => { detailShareBtn.textContent = prev; }, 1800);
         } catch (_) {
-            window.prompt('Kopieer deze productlink:', shareUrl);
+            setFeedbackMessage(detailFeedbackMsg, `Deelbare link: ${shareUrl}`, false);
         }
     });
 
@@ -683,9 +774,11 @@ document.addEventListener('DOMContentLoaded', () => {
             checkoutReviewItems.innerHTML = '<p class="empty-cart-msg">Je winkelmand is leeg.</p>';
             if (reviewTotalPrice) reviewTotalPrice.textContent = formatPrice(0);
             if (proceedToStep2Btn) proceedToStep2Btn.disabled = true;
+            setFeedbackMessage(checkoutFeedbackMsg, 'Je winkelmand is leeg. Voeg eerst een product toe.', true);
             return;
         }
 
+        setFeedbackMessage(checkoutFeedbackMsg, '');
         if (proceedToStep2Btn) proceedToStep2Btn.disabled = false;
 
         cart.forEach((item, index) => {
@@ -787,7 +880,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function openCheckoutModal() {
         if (cart.length === 0) {
-            alert('Je winkelmand is leeg!');
+            openCart();
+            setFeedbackMessage(cartFeedbackMsg, 'Je winkelmand is nog leeg.', true);
             return;
         }
         closeCart();
@@ -841,9 +935,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     proceedToStep2Btn?.addEventListener('click', () => {
         if (cart.length === 0) {
-            alert('Voeg eerst producten toe aan je winkelmand!');
+            setFeedbackMessage(checkoutFeedbackMsg, 'Voeg eerst producten toe aan je winkelmand.', true);
             return;
         }
+        setFeedbackMessage(checkoutFeedbackMsg, '');
         if (cartDetailsInput) cartDetailsInput.value = buildOrderSummaryLines();
         checkoutStep1?.classList.remove('active');
         checkoutStep2?.classList.add('active');
@@ -859,7 +954,9 @@ document.addEventListener('DOMContentLoaded', () => {
             event.preventDefault();
 
             if (cart.length === 0) {
-                alert('Je winkelmand is leeg!');
+                checkoutStep2?.classList.remove('active');
+                checkoutStep1?.classList.add('active');
+                setFeedbackMessage(checkoutFeedbackMsg, 'Je winkelmand is leeg.', true);
                 return;
             }
 
@@ -974,7 +1071,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 showSuccessScreen(contactMethod);
             } catch (error) {
                 console.error('Bestelling versturen mislukt:', error);
-                alert('Er ging iets mis bij het versturen van je bestelling. Probeer het opnieuw.');
+                setFeedbackMessage(
+                    checkoutFeedbackMsg,
+                    'Er ging iets mis bij het versturen. Probeer het nogmaals.',
+                    true
+                );
                 if (submitBtn) {
                     submitBtn.textContent = 'Verstuur Bestelling';
                     submitBtn.disabled = false;
