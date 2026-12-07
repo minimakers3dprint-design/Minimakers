@@ -11,6 +11,174 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="ai-assistent.css">
+    <style>
+        .product-card {
+            cursor: pointer;
+        }
+        #product-detail-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 15, 13, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 9990;
+            overflow-y: auto;
+            padding: 24px 16px;
+        }
+        #product-detail-overlay.open {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .product-detail-panel {
+            width: 100%;
+            max-width: 820px;
+            background: #ffffff;
+            color: #111827;
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+        .product-detail-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 20px;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+            flex-wrap: wrap;
+        }
+        .detail-back-btn,
+        .detail-share-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: #111827;
+            transition: all 0.15s ease;
+        }
+        .detail-back-btn:hover,
+        .detail-share-btn:hover {
+            background: #f3f4f6;
+            border-color: #16a34a;
+        }
+        .product-detail-body {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 28px;
+            padding: 26px;
+            align-items: start;
+        }
+        @media (max-width: 720px) {
+            .product-detail-body {
+                grid-template-columns: 1fr;
+                padding: 18px;
+                gap: 20px;
+            }
+        }
+        .product-detail-media {
+            background: #f3f4f6;
+            border-radius: 14px;
+            overflow: hidden;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e5e7eb;
+        }
+        .product-detail-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .detail-category-pill {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #15803d;
+            background: #dcfce7;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .detail-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin: 0 0 8px 0;
+            line-height: 1.2;
+        }
+        .detail-price {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #16a34a;
+            margin-bottom: 14px;
+        }
+        .detail-description {
+            font-size: 0.98rem;
+            line-height: 1.6;
+            color: #374151;
+            margin-bottom: 18px;
+        }
+        .detail-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .detail-field-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .detail-field-row label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .detail-select,
+        .detail-qty-input {
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            font-size: 0.95rem;
+            background: #ffffff;
+            color: #111827;
+        }
+        .detail-add-btn {
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: 11px;
+            border: none;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .detail-add-btn:hover {
+            background: #15803d;
+        }
+        .detail-meta-notes {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.84rem;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+    </style>
 </head>
 <body>
 
@@ -88,7 +256,7 @@
         </div>
     </section>
 
-    <!-- Zoekbalk & Filter Hero Section -->
+    <!-- Zoekbalk, Categoriefilter & Sortering -->
     <section class="controls-section">
         <div class="container">
             <div class="filter-card">
@@ -106,6 +274,14 @@
                         <option value="Feestdagen">Feestdagen</option>
                         <option value="fidgets">Fidgets & Toys</option>
                         <option value="gadgets">Gadgets</option>
+                    </select>
+                </div>
+
+                <div class="select-wrapper">
+                    <select id="sort-select">
+                        <option value="default">Standaard volgorde</option>
+                        <option value="price-asc">Prijs: laag naar hoog</option>
+                        <option value="price-desc">Prijs: hoog naar laag</option>
                     </select>
                 </div>
             </div>
@@ -126,7 +302,7 @@
                 <div class="category-line"></div>
             </div>
 
-           <!-- 1. Kerstschaal -->
+            <!-- 1. Kerstschaal -->
             <article class="product-card" data-category="Feestdagen">
                 <div class="card-image-wrapper">
                     <img src="kerstbak.jpg" alt="Kerstschaal" class="product-image">
@@ -143,10 +319,9 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="40" data-name="Kerstschaal" data-price="5.00" data-image="kerstbak.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="40" data-name="Kerstschaal" data-price="5.00" data-image="kerstbak.jpg">In winkelmand</button>
                 </div>
             </article>
-
 
             <!-- 2. Christmas Dinner Set -->
             <article class="product-card" data-category="Feestdagen">
@@ -165,7 +340,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="39" data-name="Christmas Dinner Set" data-price="2.00" data-image="bestek.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="39" data-name="Christmas Dinner Set" data-price="2.00" data-image="bestek.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -186,7 +361,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="33" data-name="Christmas Hexagon" data-price="1.50" data-image="fidgetkerst.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="33" data-name="Christmas Hexagon" data-price="1.50" data-image="fidgetkerst.jpg">In winkelmand</button>
                 </div>
             </article>
             
@@ -207,7 +382,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="34" data-name="Christmas Tree" data-price="2.50" data-image="kerstboom.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="34" data-name="Christmas Tree" data-price="2.50" data-image="kerstboom.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -228,7 +403,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="35" data-name="Slinky Christmas Fidget" data-price="2.50" data-image="slinky.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="35" data-name="Slinky Christmas Fidget" data-price="2.50" data-image="slinky.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -249,7 +424,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="36" data-name="Snowflake Spinner" data-price="2.50" data-image="snow.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="36" data-name="Snowflake Spinner" data-price="2.50" data-image="snow.jpg">In winkelmand</button>
                 </div>
             </article>
             
@@ -270,7 +445,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="37" data-name="Hexagon Christmas Tree" data-price="2.50" data-image="tree.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="37" data-name="Hexagon Christmas Tree" data-price="2.50" data-image="tree.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -291,7 +466,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="38" data-name="Kerstbal" data-price="2.00" data-image="kerstbal.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="38" data-name="Kerstbal" data-price="2.00" data-image="kerstbal.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -320,7 +495,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="1" data-name="Multiclicker" data-price="2.50" data-image="mmm.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="1" data-name="Multiclicker" data-price="2.50" data-image="mmm.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -341,7 +516,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="2" data-name="Bobatea Switch" data-price="2.50" data-image="bobatea.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="2" data-name="Bobatea Switch" data-price="2.50" data-image="bobatea.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -362,7 +537,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="3" data-name="Schakelfidget" data-price="2.50" data-image="schakel.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="3" data-name="Schakelfidget" data-price="2.50" data-image="schakel.jpg">In winkelmand</button>
                 </div>
             </article>
            
@@ -389,7 +564,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="4" data-name="Joy Fidget" data-price="1.50" data-image="joy.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="4" data-name="Joy Fidget" data-price="1.50" data-image="joy.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -416,7 +591,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="5" data-name="Spiraal Fidget" data-price="2.50" data-image="spiraal.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="5" data-name="Spiraal Fidget" data-price="2.50" data-image="spiraal.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -437,7 +612,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="6" data-name="Hexagon Fidget" data-price="2.50" data-image="hexagon.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="6" data-name="Hexagon Fidget" data-price="2.50" data-image="hexagon.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -458,7 +633,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="7" data-name="Vlieginator" data-price="2.50" data-image="vlieginator.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="7" data-name="Vlieginator" data-price="2.50" data-image="vlieginator.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -479,7 +654,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="8" data-name="Infinity Cube" data-price="2.00" data-image="cube.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="8" data-name="Infinity Cube" data-price="2.00" data-image="cube.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -500,7 +675,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="9" data-name="Infinity Ball" data-price="2.50" data-image="ball.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="9" data-name="Infinity Ball" data-price="2.50" data-image="ball.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -521,7 +696,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="10" data-name="Gyro Ring" data-price="1.50" data-image="gyro.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="10" data-name="Gyro Ring" data-price="1.50" data-image="gyro.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -542,7 +717,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="11" data-name="Pop Up Fidget" data-price="1.50" data-image="pop.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="11" data-name="Pop Up Fidget" data-price="1.50" data-image="pop.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -563,7 +738,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="12" data-name="Toggle Switch" data-price="1.00" data-image="toggle.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="12" data-name="Toggle Switch" data-price="1.00" data-image="toggle.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -597,7 +772,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="13" data-name="Pistache Bowl" data-price="10.00" data-image="pistachio.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="13" data-name="Pistache Bowl" data-price="10.00" data-image="pistachio.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -618,7 +793,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="14" data-name="Toothpaste Squeezer" data-price="1.50" data-image="squeezer.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="14" data-name="Toothpaste Squeezer" data-price="1.50" data-image="squeezer.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -639,7 +814,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="15" data-name="Phone Holder" data-price="1.50" data-image="phone.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="15" data-name="Phone Holder" data-price="1.50" data-image="phone.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -660,7 +835,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="16" data-name="Can Opener" data-price="1.00" data-image="can.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="16" data-name="Can Opener" data-price="1.00" data-image="can.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -681,7 +856,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="17" data-name="Balloon Helper" data-price="1.00" data-image="balloon.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="17" data-name="Balloon Helper" data-price="1.00" data-image="balloon.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -702,7 +877,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="18" data-name="Card Holder" data-price="3.00" data-image="card.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="18" data-name="Card Holder" data-price="3.00" data-image="card.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -723,7 +898,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="19" data-name="Chopstick Helper" data-price="1.50" data-image="chopstick.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="19" data-name="Chopstick Helper" data-price="1.50" data-image="chopstick.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -744,7 +919,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="20" data-name="Fruit Washer" data-price="7.50" data-image="fruit.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="20" data-name="Fruit Washer" data-price="7.50" data-image="fruit.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -765,7 +940,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="21" data-name="Egg Seperator" data-price="2.50" data-image="egg.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="21" data-name="Egg Seperator" data-price="2.50" data-image="egg.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -786,7 +961,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="22" data-name="Key Organizer" data-price="10.00" data-image="key.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="22" data-name="Key Organizer" data-price="10.00" data-image="key.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -807,7 +982,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="23" data-name="Pringles Tray" data-price="5.00" data-image="pringles.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="23" data-name="Pringles Tray" data-price="5.00" data-image="pringles.jpg">In winkelmand</button>
                 </div>
             </article>
             
@@ -828,7 +1003,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="24" data-name="Charge Shelf" data-price="2.50" data-image="shelf.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="24" data-name="Charge Shelf" data-price="2.50" data-image="shelf.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -849,7 +1024,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="25" data-name="Toilet Paper Holder" data-price="5.00" data-image="toilet.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="25" data-name="Toilet Paper Holder" data-price="5.00" data-image="toilet.jpg">In winkelmand</button>
                 </div>
             </article>
 
@@ -870,12 +1045,39 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn add-to-cart-btn" data-id="26" data-name="2 in 1 Organizer" data-price="5.00" data-image="watten.jpg">In winkelmand</button>
+                    <button type="button" class="btn add-to-cart-btn" data-id="26" data-name="2 in 1 Organizer" data-price="5.00" data-image="watten.jpg">In winkelmand</button>
                 </div>
             </article>
 
         </div>
     </main>
+
+    <!-- VERGROOT PRODUCTSCHERM (DETAIL-OVERLAY MET DEELBARE LINK & GRAVERING) -->
+    <div id="product-detail-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-product-title">
+        <div class="product-detail-panel">
+            <div class="product-detail-topbar">
+                <button type="button" id="detail-back-btn" class="detail-back-btn">&larr; Alle producten</button>
+                <button type="button" id="detail-share-btn" class="detail-share-btn">🔗 Kopieer productlink</button>
+            </div>
+            <div class="product-detail-body">
+                <div class="product-detail-media">
+                    <img id="detail-product-image" src="" alt="">
+                </div>
+                <div>
+                    <span id="detail-product-category" class="detail-category-pill"></span>
+                    <h2 id="detail-product-title" class="detail-title"></h2>
+                    <div id="detail-product-price" class="detail-price"></div>
+                    <p id="detail-product-description" class="detail-description"></p>
+                    <div id="detail-controls" class="detail-controls"></div>
+                    <button type="button" id="detail-add-to-cart-btn" class="detail-add-btn">In winkelmand</button>
+                    <div class="detail-meta-notes">
+                        • Wij printen pas zodra uw bestelling binnenkomt.<br>
+                        • Niet in de vaatwasser (wel met de hand afwassen); geen kauwspeelgoed voor huisdieren.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- OPAFALLENDE ACTIEBALK: Eigen ontwerp aanvragen -->
     <section class="custom-request-banner">

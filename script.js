@@ -1,14 +1,37 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // === PERSISTENTE WINKELMAND & KORTING ===
+    // === PERSISTENTE WINKELMAND, KORTING & BESTELSTATUS ===
+    const ENGRAVE_SURCHARGE = 1.00;
+    const PENDING_ORDER_KEY = 'minimakers_pending_order_v1';
+    const CART_STORAGE_KEY = 'minimakers_cart';
+
+    const VALID_COUPONS = {
+        'VRIENDENKORTING': { percentage: 5, fixedAmount: 0, label: '5% korting' },
+        'FEESTDAGEN': { percentage: 10, fixedAmount: 0, label: '10% korting' },
+    };
+
     let cart = [];
     let appliedDiscount = { code: '', percentage: 0, fixedAmount: 0 };
-    const PENDING_ORDER_KEY = 'minimakers_pending_order_v1';
     let pendingOrder = null;
 
     try {
         pendingOrder = JSON.parse(localStorage.getItem(PENDING_ORDER_KEY) || 'null');
-    } catch (error) {
+    } catch (_) {
         pendingOrder = null;
+    }
+
+    try {
+        const savedCart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+        cart = Array.isArray(savedCart) ? savedCart : [];
+    } catch (_) {
+        cart = [];
+    }
+
+    function saveCart() {
+        try {
+            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+        } catch (_) {
+            // Negeer als storage geblokkeerd is
+        }
     }
 
     function savePendingOrder() {
@@ -18,8 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 localStorage.removeItem(PENDING_ORDER_KEY);
             }
-        } catch (error) {
-            // The order can still be sent if the browser blocks storage.
+        } catch (_) {
+            // Negeer als storage geblokkeerd is
         }
     }
 
@@ -29,49 +52,12 @@ document.addEventListener('DOMContentLoaded', () => {
             : `mm-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
     }
 
-    // Beschikbare kortingscodes (Voeg hier eenvoudig meer codes toe!)
-    const VALID_COUPONS = {
-        'VRIENDENKORTING': { percentage: 5, fixedAmount: 0, label: '5% korting' },
-        'FEESTDAGEN': { percentage: 10, fixedAmount: 0, label: '10% korting' },
-    };
-
-    try {
-        const savedCart = JSON.parse(localStorage.getItem('minimakers_cart') || '[]');
-        cart = Array.isArray(savedCart) ? savedCart : [];
-    } catch (error) {
-        cart = [];
-    }
-
-    function saveCart() {
-        localStorage.setItem('minimakers_cart', JSON.stringify(cart));
-    }
-
-    // === ZOEKEN EN FILTEREN ===
+    // === DOM ELEMENTEN ===
     const searchInput = document.getElementById('search-input');
     const categorySelect = document.getElementById('category-select');
+    const sortSelect = document.getElementById('sort-select');
     const productGrid = document.querySelector('.products-grid');
 
-    function filterProducts() {
-        const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
-        const selectedCategory = categorySelect ? categorySelect.value : 'alle';
-
-        document.querySelectorAll('.product-card').forEach(card => {
-            const titleElement = card.querySelector('.product-title');
-            const title = titleElement ? titleElement.textContent.toLowerCase() : '';
-            const category = card.getAttribute('data-category');
-
-            card.style.display =
-                title.includes(searchTerm) &&
-                (selectedCategory === 'alle' || category === selectedCategory)
-                    ? ''
-                    : 'none';
-        });
-    }
-
-    if (searchInput) searchInput.addEventListener('input', filterProducts);
-    if (categorySelect) categorySelect.addEventListener('change', filterProducts);
-
-    // === ELEMENTEN ===
     const openCartBtn = document.getElementById('open-cart-btn');
     const closeCartBtn = document.getElementById('close-cart-btn');
     const cartOverlay = document.getElementById('cart-overlay');
@@ -110,8 +96,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const optionEmail = document.getElementById('option-email');
     const contactInputLabel = document.getElementById('contact-input-label');
     const customerContactInput = document.getElementById('customer-contact');
-
     const submitBtn = document.getElementById('submit-order-btn');
+
+    const detailOverlay = document.getElementById('product-detail-overlay');
+    const detailBackBtn = document.getElementById('detail-back-btn');
+    const detailShareBtn = document.getElementById('detail-share-btn');
+    const detailImg = document.getElementById('detail-product-image');
+    const detailCat = document.getElementById('detail-product-category');
+    const detailTitle = document.getElementById('detail-product-title');
+    const detailPrice = document.getElementById('detail-product-price');
+    const detailDesc = document.getElementById('detail-product-description');
+    const detailControls = document.getElementById('detail-controls');
+    const detailAddBtn = document.getElementById('detail-add-to-cart-btn');
+
+    let activeDetailCard = null;
+    let activeSelectPairs = [];
+    let activeQtyInput = null;
+    let activeEngraveCheckbox = null;
+    let activeEngraveInput = null;
 
     // === HULPFUNCTIES ===
     const formatPrice = amount =>
@@ -120,54 +122,160 @@ document.addEventListener('DOMContentLoaded', () => {
     const isCustomCartItem = item =>
         Boolean(item.isCustom || item.price === 'Prijs In Overleg');
 
-    const formatCartItemPrice = (item, quantity = 1) => {
-        if (isCustomCartItem(item)) return 'Prijs In Overleg';
-        return formatPrice((Number(item.price) || 0) * quantity);
+    const getEffectiveUnitPrice = item => {
+        const base = Number(item.price) || 0;
+        const fee = item.engravingName ? (Number(item.engraveFee) || ENGRAVE_SURCHARGE) : 0;
+        return Math.round((base + fee) * 100) / 100;
     };
 
+    const getItemMetaText = item => {
+        const parts = [];
+        if (item.color) parts.push(item.color);
+        if (item.engravingName) parts.push(`Gravering: "${item.engravingName}" (+€1,00)`);
+        return parts.join(' | ');
+    };
+
+    const formatCartItemPrice = (item, quantity = 1) => {
+        if (isCustomCartItem(item)) return 'Prijs In Overleg';
+        return formatPrice(getEffectiveUnitPrice(item) * quantity);
+    };
+
+    function slugify(name) {
+        return (name || '')
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+
+    function calculateTotals() {
+        const subtotal = cart.reduce(
+            (sum, item) => sum + getEffectiveUnitPrice(item) * (Math.max(1, Number(item.quantity) || 1)),
+            0
+        );
+        let discountAmount = 0;
+        if (appliedDiscount.percentage > 0) {
+            discountAmount = subtotal * (appliedDiscount.percentage / 100);
+        } else if (appliedDiscount.fixedAmount > 0) {
+            discountAmount = appliedDiscount.fixedAmount;
+        }
+        const finalTotal = Math.max(0, subtotal - discountAmount);
+        return {
+            subtotal: Math.round(subtotal * 100) / 100,
+            discountAmount: Math.round(discountAmount * 100) / 100,
+            finalTotal: Math.round(finalTotal * 100) / 100,
+            customOnly: cart.length > 0 && cart.every(isCustomCartItem)
+        };
+    }
+
+    // === ZOEKEN, FILTEREN EN SORTEREN ===
+    const initialGridNodes = productGrid ? Array.from(productGrid.children) : [];
+    initialGridNodes.forEach((node, idx) => {
+        node.dataset.initialIndex = String(idx);
+    });
+
+    function getCardNumericPrice(card) {
+        const btn = card.querySelector('.add-to-cart-btn');
+        const raw = btn ? btn.getAttribute('data-price') : '';
+        if (!raw || raw === 'Prijs In Overleg') return Number.POSITIVE_INFINITY;
+        const parsed = Number.parseFloat(String(raw).replace(',', '.'));
+        return Number.isFinite(parsed) ? parsed : Number.POSITIVE_INFINITY;
+    }
+
+    function applyFilterAndSort() {
+        if (!productGrid) return;
+
+        const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const selectedCategory = categorySelect ? categorySelect.value : 'alle';
+        const sortMode = sortSelect ? sortSelect.value : 'default';
+
+        const cards = Array.from(productGrid.querySelectorAll('.product-card'));
+        const categoryHeaders = Array.from(productGrid.querySelectorAll('.category-header'));
+
+        cards.forEach(card => {
+            const titleEl = card.querySelector('.product-title');
+            const title = titleEl ? titleEl.textContent.toLowerCase() : '';
+            const category = card.getAttribute('data-category');
+
+            const matches =
+                title.includes(searchTerm) &&
+                (selectedCategory === 'alle' || category === selectedCategory);
+
+            card.style.display = matches ? '' : 'none';
+        });
+
+        if (sortMode === 'default') {
+            categoryHeaders.forEach(header => {
+                header.style.display = '';
+            });
+            initialGridNodes.forEach(node => {
+                productGrid.appendChild(node);
+            });
+        } else {
+            categoryHeaders.forEach(header => {
+                header.style.display = 'none';
+            });
+
+            const sortedCards = [...cards].sort((a, b) => {
+                const priceA = getCardNumericPrice(a);
+                const priceB = getCardNumericPrice(b);
+
+                if (priceA === priceB) {
+                    return Number(a.dataset.initialIndex || 0) - Number(b.dataset.initialIndex || 0);
+                }
+                return sortMode === 'price-asc' ? priceA - priceB : priceB - priceA;
+            });
+
+            sortedCards.forEach(card => {
+                productGrid.appendChild(card);
+            });
+        }
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilterAndSort);
+    if (categorySelect) categorySelect.addEventListener('change', applyFilterAndSort);
+    if (sortSelect) sortSelect.addEventListener('change', applyFilterAndSort);
+
+    // === WINKELMAND OPENEN / SLUITEN / BIJWERKEN ===
     function openCart() {
-        if (cartOverlay) cartOverlay.classList.add('open');
-        if (cartSidebar) cartSidebar.classList.add('open');
+        cartOverlay?.classList.add('open');
+        cartSidebar?.classList.add('open');
         document.body.classList.add('cart-open');
     }
 
     function closeCart() {
-        if (cartOverlay) cartOverlay.classList.remove('open');
-        if (cartSidebar) cartSidebar.classList.remove('open');
+        cartOverlay?.classList.remove('open');
+        cartSidebar?.classList.remove('open');
         document.body.classList.remove('cart-open');
     }
 
     function removeCartItem(index) {
         if (!Number.isInteger(index) || index < 0 || index >= cart.length) return;
-
         cart.splice(index, 1);
         saveCart();
         updateCartUI();
         renderReviewItems();
     }
 
-    // === WINKELMAND WEERGEVEN ===
     function updateCartUI() {
         if (!cartItemsContainer) return;
 
         cartItemsContainer.innerHTML = '';
-        let total = 0;
 
         if (cart.length === 0) {
-            cartItemsContainer.innerHTML =
-                '<p class="empty-cart-msg">Je winkelmand is nog leeg.</p>';
-
+            cartItemsContainer.innerHTML = '<p class="empty-cart-msg">Je winkelmand is nog leeg.</p>';
             if (cartBadge) cartBadge.textContent = '0';
             if (cartTotalPrice) cartTotalPrice.textContent = formatPrice(0);
-
             saveCart();
             return;
         }
 
+        let total = 0;
+
         cart.forEach((item, index) => {
-            const itemPrice = Number(item.price) || 0;
+            const unitPrice = getEffectiveUnitPrice(item);
             const quantity = Math.max(1, Number(item.quantity) || 1);
-            total += itemPrice * quantity;
+            total += unitPrice * quantity;
 
             const itemDiv = document.createElement('div');
             itemDiv.className = 'cart-item';
@@ -192,7 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const color = document.createElement('div');
             color.className = 'cart-item-color';
-            color.textContent = item.color || '';
+            color.textContent = getItemMetaText(item);
 
             const price = document.createElement('div');
             price.className = 'cart-item-price';
@@ -218,7 +326,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cartBadge) {
             cartBadge.textContent = String(
-                cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0)
+                cart.reduce((sum, item) => sum + (Math.max(1, Number(item.quantity) || 1)), 0)
             );
         }
 
@@ -229,69 +337,315 @@ document.addEventListener('DOMContentLoaded', () => {
         cartItemsContainer.addEventListener('click', event => {
             const button = event.target.closest('.remove-item-btn');
             if (!button || !cartItemsContainer.contains(button)) return;
-
             removeCartItem(Number(button.dataset.index));
         });
     }
 
-    // === PRODUCT TOEVOEGEN ===
-    if (productGrid) productGrid.addEventListener('click', event => {
-            const button = event.target.closest('.add-to-cart-btn');
-            if (!button || !productGrid.contains(button) || button.disabled) return;
-            const card = button.closest('.product-card');
-            if (!card) return;
+    function addProductToCart(productPayload) {
+        const qty = Math.max(1, Number(productPayload.quantity) || 1);
+        const engravingName = String(productPayload.engravingName || '').trim();
+        const engraveFee = engravingName ? (Number(productPayload.engraveFee) || ENGRAVE_SURCHARGE) : 0;
 
-            const colorStringArray = [];
+        const product = {
+            id: String(productPayload.id ?? ''),
+            name: String(productPayload.name || 'Product'),
+            price: Number(productPayload.price) || 0,
+            engraveFee,
+            engravingName,
+            image: String(productPayload.image || ''),
+            color: String(productPayload.color || ''),
+            quantity: qty
+        };
 
-            card.querySelectorAll('.select-box').forEach(select => {
-                const labelName = select.getAttribute('data-color-label') || 'Kleur';
-                colorStringArray.push(`${labelName}: ${select.value}`);
+        const existingItem = cart.find(
+            item =>
+                String(item.id ?? '') === product.id &&
+                item.name === product.name &&
+                item.color === product.color &&
+                String(item.engravingName || '') === product.engravingName
+        );
+
+        if (existingItem) {
+            existingItem.quantity = (Math.max(1, Number(existingItem.quantity) || 1)) + qty;
+        } else {
+            cart.push(product);
+        }
+
+        updateCartUI();
+
+        if (choiceModal) {
+            choiceModal.classList.add('open');
+        } else {
+            openCart();
+        }
+    }
+
+    // === VERGROOT PRODUCTSCHERM ===
+    function openProductDetail(card) {
+        if (!card || !detailOverlay) return;
+        activeDetailCard = card;
+        activeSelectPairs = [];
+
+        const titleEl = card.querySelector('.product-title');
+        const priceEl = card.querySelector('.price-tag');
+        const descEl = card.querySelector('.product-description');
+        const imgEl = card.querySelector('.product-image');
+        const addBtn = card.querySelector('.add-to-cart-btn');
+        const categoryAttr = card.getAttribute('data-category') || 'Collectie';
+
+        const name = titleEl ? titleEl.textContent.trim() : (addBtn ? addBtn.getAttribute('data-name') : 'Product');
+        const priceText = priceEl ? priceEl.textContent.trim() : '';
+        const basePrice = Number.parseFloat((addBtn ? addBtn.getAttribute('data-price') : '0').replace(',', '.')) || 0;
+        const descHtml = descEl ? descEl.innerHTML : '';
+        const imgSrc = imgEl ? imgEl.getAttribute('src') : '';
+
+        if (detailImg) {
+            detailImg.src = imgSrc;
+            detailImg.alt = name;
+        }
+        if (detailCat) detailCat.textContent = categoryAttr;
+        if (detailTitle) detailTitle.textContent = name;
+        if (detailPrice) detailPrice.textContent = priceText;
+        if (detailDesc) detailDesc.innerHTML = descHtml;
+
+        if (detailControls) {
+            detailControls.innerHTML = '';
+
+            const cardSelects = Array.from(card.querySelectorAll('select.select-box'));
+            cardSelects.forEach((cardSel, idx) => {
+                const labelEl = cardSel.parentElement ? cardSel.parentElement.querySelector('label') : null;
+                const labelText = labelEl ? labelEl.textContent.trim() : (cardSel.getAttribute('data-color-label') || `Kleur ${idx + 1}`);
+
+                const row = document.createElement('div');
+                row.className = 'detail-field-row';
+
+                const lbl = document.createElement('label');
+                lbl.textContent = labelText;
+
+                const sel = document.createElement('select');
+                sel.className = 'detail-select';
+                Array.from(cardSel.options).forEach(opt => {
+                    const newOpt = document.createElement('option');
+                    newOpt.value = opt.value;
+                    newOpt.textContent = opt.textContent;
+                    newOpt.selected = opt.selected || cardSel.value === opt.value;
+                    sel.appendChild(newOpt);
+                });
+
+                sel.addEventListener('change', () => {
+                    cardSel.value = sel.value;
+                    cardSel.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+
+                row.append(lbl, sel);
+                detailControls.appendChild(row);
+                activeSelectPairs.push({ cardSel, detailSel: sel });
             });
 
-            const product = {
-                id: button.getAttribute('data-id'),
-                name: button.getAttribute('data-name') || 'Product',
-                price: Number.parseFloat((button.getAttribute('data-price') || '').replace(',', '.')) || 0,
-                image: button.getAttribute('data-image') || '',
-                color: colorStringArray.join(', '),
-                quantity: 1
-            };
+            // Graveeroptie (+ €1,00)
+            const engraveBox = document.createElement('div');
+            engraveBox.className = 'detail-field-row';
+            engraveBox.style.padding = '12px';
+            engraveBox.style.borderRadius = '10px';
+            engraveBox.style.border = '1px solid #d1d5db';
+            engraveBox.style.background = '#f9fafb';
 
-            const existingItem = cart.find(
-                item => item.id === product.id && item.name === product.name && item.color === product.color
-            );
+            const checkWrap = document.createElement('label');
+            checkWrap.style.display = 'flex';
+            checkWrap.style.alignItems = 'center';
+            checkWrap.style.gap = '8px';
+            checkWrap.style.cursor = 'pointer';
+            checkWrap.style.margin = '0';
 
-            if (existingItem) {
-                existingItem.quantity = (Number(existingItem.quantity) || 1) + 1;
-            } else {
-                cart.push(product);
+            const engraveCheckbox = document.createElement('input');
+            engraveCheckbox.type = 'checkbox';
+
+            const checkText = document.createElement('span');
+            checkText.textContent = `Naam laten graveren (+ ${formatPrice(ENGRAVE_SURCHARGE)})`;
+
+            checkWrap.append(engraveCheckbox, checkText);
+
+            const engraveInputWrap = document.createElement('div');
+            engraveInputWrap.style.display = 'none';
+            engraveInputWrap.style.marginTop = '8px';
+
+            const engraveInput = document.createElement('input');
+            engraveInput.type = 'text';
+            engraveInput.maxLength = 30;
+            engraveInput.placeholder = 'Vul de naam in om te graveren...';
+            engraveInput.className = 'detail-qty-input';
+            engraveInput.style.width = '100%';
+            engraveInput.style.boxSizing = 'border-box';
+
+            engraveInputWrap.appendChild(engraveInput);
+            engraveBox.append(checkWrap, engraveInputWrap);
+            detailControls.appendChild(engraveBox);
+
+            activeEngraveCheckbox = engraveCheckbox;
+            activeEngraveInput = engraveInput;
+
+            function syncDetailPriceDisplay() {
+                if (!detailPrice) return;
+                if (!engraveCheckbox.checked) {
+                    detailPrice.textContent = priceText;
+                    return;
+                }
+                if (basePrice > 0) {
+                    detailPrice.textContent = `${formatPrice(basePrice + ENGRAVE_SURCHARGE)} (incl. ${formatPrice(ENGRAVE_SURCHARGE)} gravering)`;
+                } else {
+                    detailPrice.textContent = `${priceText} + ${formatPrice(ENGRAVE_SURCHARGE)} gravering`;
+                }
             }
 
-            updateCartUI();
+            engraveCheckbox.addEventListener('change', () => {
+                engraveInputWrap.style.display = engraveCheckbox.checked ? 'block' : 'none';
+                if (engraveCheckbox.checked) {
+                    engraveInput.focus();
+                } else {
+                    engraveInput.value = '';
+                }
+                syncDetailPriceDisplay();
+            });
 
-            if (choiceModal) choiceModal.classList.add('open');
+            // Aantal
+            const qtyRow = document.createElement('div');
+            qtyRow.className = 'detail-field-row';
+            const qtyLabel = document.createElement('label');
+            qtyLabel.textContent = name === 'Kerstbal' ? 'Aantal sets (1 set = 3 kerstballen):' : 'Aantal:';
+            const qtyInput = document.createElement('input');
+            qtyInput.type = 'number';
+            qtyInput.min = '1';
+            qtyInput.max = '99';
+            qtyInput.value = '1';
+            qtyInput.className = 'detail-qty-input';
+            qtyRow.append(qtyLabel, qtyInput);
+            detailControls.appendChild(qtyRow);
+            activeQtyInput = qtyInput;
+        }
+
+        detailOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+
+        const slug = slugify(name);
+        if (slug) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('product', slug);
+            window.history.replaceState({}, '', url.toString());
+        }
+    }
+
+    function closeProductDetail() {
+        detailOverlay?.classList.remove('open');
+        document.body.style.overflow = '';
+        activeDetailCard = null;
+        activeSelectPairs = [];
+        activeQtyInput = null;
+        activeEngraveCheckbox = null;
+        activeEngraveInput = null;
+
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('product')) {
+            url.searchParams.delete('product');
+            window.history.replaceState({}, '', url.toString());
+        }
+    }
+
+    document.addEventListener('click', event => {
+        const detailAddButton = event.target.closest('#detail-add-to-cart-btn');
+        if (detailAddButton) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (!activeDetailCard) return;
+            const cardAddBtn = activeDetailCard.querySelector('.add-to-cart-btn');
+            if (!cardAddBtn) return;
+
+            activeSelectPairs.forEach(({ cardSel, detailSel }) => {
+                cardSel.value = detailSel.value;
+                cardSel.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+
+            const qty = activeQtyInput ? Math.max(1, parseInt(activeQtyInput.value, 10) || 1) : 1;
+            const wantsEngrave = Boolean(activeEngraveCheckbox && activeEngraveCheckbox.checked);
+            const engravedName = activeEngraveInput ? activeEngraveInput.value.trim() : '';
+
+            if (wantsEngrave && !engravedName) {
+                alert('Vul eerst de naam in die u wilt laten graveren (of vink graveren weer uit).');
+                activeEngraveInput.focus();
+                return;
+            }
+
+            const colorString = Array.from(activeDetailCard.querySelectorAll('.select-box'))
+                .map(select => `${select.getAttribute('data-color-label') || 'Kleur'}: ${select.value}`)
+                .join(', ');
+
+            const payload = {
+                id: cardAddBtn.getAttribute('data-id'),
+                name: cardAddBtn.getAttribute('data-name') || 'Product',
+                price: Number.parseFloat((cardAddBtn.getAttribute('data-price') || '').replace(',', '.')) || 0,
+                image: cardAddBtn.getAttribute('data-image') || '',
+                color: colorString,
+                engravingName: wantsEngrave ? engravedName : '',
+                engraveFee: wantsEngrave ? ENGRAVE_SURCHARGE : 0,
+                quantity: qty
+            };
+
+            closeProductDetail();
+            addProductToCart(payload);
+            return;
+        }
+
+        const card = event.target.closest('article.product-card');
+        if (!card || (productGrid && !productGrid.contains(card) && !card.closest('main'))) return;
+        if (event.target.closest('select, option')) return;
+
+        event.preventDefault();
+        openProductDetail(card);
     });
 
-    if (openCartBtn) openCartBtn.addEventListener('click', openCart);
-    if (closeCartBtn) closeCartBtn.addEventListener('click', closeCart);
-    if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
+    detailBackBtn?.addEventListener('click', closeProductDetail);
 
-    if (continueShoppingBtn) {
-        continueShoppingBtn.addEventListener('click', () => choiceModal?.classList.remove('open'));
-    }
+    detailOverlay?.addEventListener('click', event => {
+        if (event.target === detailOverlay) closeProductDetail();
+    });
 
-    if (closeChoiceBtn) {
-        closeChoiceBtn.addEventListener('click', () => choiceModal?.classList.remove('open'));
-    }
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && detailOverlay?.classList.contains('open')) {
+            closeProductDetail();
+        }
+    });
 
-    if (goToCheckoutBtn) {
-        goToCheckoutBtn.addEventListener('click', () => {
-            if (choiceModal) choiceModal.classList.remove('open');
-            openCheckoutModal();
-        });
-    }
+    detailShareBtn?.addEventListener('click', async () => {
+        if (!activeDetailCard) return;
+        const titleEl = activeDetailCard.querySelector('.product-title');
+        const slug = slugify(titleEl ? titleEl.textContent : '');
+        const url = new URL(window.location.href);
+        if (slug) url.searchParams.set('product', slug);
+        const shareUrl = url.toString();
 
-    // === KORTINGSCODE LOGICA ===
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            const prev = detailShareBtn.textContent;
+            detailShareBtn.textContent = '✓ Link gekopieerd!';
+            setTimeout(() => { detailShareBtn.textContent = prev; }, 1800);
+        } catch (_) {
+            window.prompt('Kopieer deze productlink:', shareUrl);
+        }
+    });
+
+    // === KEUZEPOPUP, KORTING & AFREKENEN ===
+    openCartBtn?.addEventListener('click', openCart);
+    closeCartBtn?.addEventListener('click', closeCart);
+    cartOverlay?.addEventListener('click', closeCart);
+
+    continueShoppingBtn?.addEventListener('click', () => choiceModal?.classList.remove('open'));
+    closeChoiceBtn?.addEventListener('click', () => choiceModal?.classList.remove('open'));
+
+    goToCheckoutBtn?.addEventListener('click', () => {
+        choiceModal?.classList.remove('open');
+        openCheckoutModal();
+    });
+
     if (applyCouponBtn && couponInput) {
         applyCouponBtn.addEventListener('click', () => {
             const code = couponInput.value.trim().toUpperCase();
@@ -303,33 +657,25 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (VALID_COUPONS[code]) {
-                appliedDiscount = {
-                    code: code,
-                    ...VALID_COUPONS[code]
-                };
+                appliedDiscount = { code, ...VALID_COUPONS[code] };
                 couponMessage.textContent = `Kortingscode '${code}' toegepast (${appliedDiscount.label})!`;
                 couponMessage.className = 'coupon-message success';
-                renderReviewItems();
             } else {
                 appliedDiscount = { code: '', percentage: 0, fixedAmount: 0 };
                 couponMessage.textContent = 'Ongeldige kortingscode.';
                 couponMessage.className = 'coupon-message error';
-                renderReviewItems();
             }
+            renderReviewItems();
         });
     }
 
-    // === AFREKENOVERZICHT ===
     function renderReviewItems() {
         if (!checkoutReviewItems) return;
 
         checkoutReviewItems.innerHTML = '';
-        let subtotal = 0;
 
         if (cart.length === 0) {
-            checkoutReviewItems.innerHTML =
-                '<p class="empty-cart-msg">Je winkelmand is leeg.</p>';
-
+            checkoutReviewItems.innerHTML = '<p class="empty-cart-msg">Je winkelmand is leeg.</p>';
             if (reviewTotalPrice) reviewTotalPrice.textContent = formatPrice(0);
             if (proceedToStep2Btn) proceedToStep2Btn.disabled = true;
             return;
@@ -338,9 +684,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (proceedToStep2Btn) proceedToStep2Btn.disabled = false;
 
         cart.forEach((item, index) => {
-            const itemPrice = Number(item.price) || 0;
+            const unitPrice = getEffectiveUnitPrice(item);
             const quantity = Math.max(1, Number(item.quantity) || 1);
-            subtotal += itemPrice * quantity;
 
             const div = document.createElement('div');
             div.className = 'review-item';
@@ -354,7 +699,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const sub = document.createElement('div');
             sub.className = 'review-item-sub';
-            sub.textContent = `${item.color || ''} | ${isCustomCartItem(item) ? 'Prijs In Overleg' : formatPrice(itemPrice) + ' p.st.'}`;
+            const metaText = getItemMetaText(item);
+            sub.textContent = `${metaText ? metaText + ' | ' : ''}${isCustomCartItem(item) ? 'Prijs In Overleg' : formatPrice(unitPrice) + ' p.st.'}`;
 
             info.append(title, sub);
 
@@ -390,18 +736,10 @@ document.addEventListener('DOMContentLoaded', () => {
             checkoutReviewItems.appendChild(div);
         });
 
-        // Berekend eindbedrag inclusief eventuele korting
-        let discountAmount = 0;
-        if (appliedDiscount.percentage > 0) {
-            discountAmount = subtotal * (appliedDiscount.percentage / 100);
-        } else if (appliedDiscount.fixedAmount > 0) {
-            discountAmount = appliedDiscount.fixedAmount;
-        }
-
-        const finalTotal = Math.max(0, subtotal - discountAmount);
+        const { subtotal, discountAmount, finalTotal, customOnly } = calculateTotals();
 
         if (reviewTotalPrice) {
-            if (cart.every(isCustomCartItem)) {
+            if (customOnly) {
                 reviewTotalPrice.textContent = 'Prijs In Overleg';
             } else if (discountAmount > 0) {
                 reviewTotalPrice.innerHTML = `<span style="text-decoration: line-through; font-size: 0.9rem; color: #94a3b8; margin-right: 6px;">${formatPrice(subtotal)}</span> ${formatPrice(finalTotal)}`;
@@ -447,34 +785,23 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('Je winkelmand is leeg!');
             return;
         }
-
         closeCart();
         renderReviewItems();
-
-        if (checkoutStep1) checkoutStep1.classList.add('active');
-        if (checkoutStep2) checkoutStep2.classList.remove('active');
-        if (checkoutModal) checkoutModal.classList.add('open');
+        checkoutStep1?.classList.add('active');
+        checkoutStep2?.classList.remove('active');
+        checkoutModal?.classList.add('open');
     }
 
-    if (checkoutBtn) checkoutBtn.addEventListener('click', openCheckoutModal);
+    checkoutBtn?.addEventListener('click', openCheckoutModal);
+    closeModalBtn?.addEventListener('click', () => checkoutModal?.classList.remove('open'));
+    backToShopBtn?.addEventListener('click', () => checkoutModal?.classList.remove('open'));
 
-    if (closeModalBtn) {
-        closeModalBtn.addEventListener('click', () => checkoutModal?.classList.remove('open'));
-    }
-
-    if (backToShopBtn) {
-        backToShopBtn.addEventListener('click', () => checkoutModal?.classList.remove('open'));
-    }
-
-    // === CONTACTMETHODE ===
     if (optionWhatsapp && optionEmail && contactInputLabel && customerContactInput) {
         optionWhatsapp.addEventListener('click', () => {
             optionWhatsapp.classList.add('active');
             optionEmail.classList.remove('active');
-
             const input = optionWhatsapp.querySelector('input');
             if (input) input.checked = true;
-
             contactInputLabel.textContent = 'Telefoonnummer (WhatsApp) *';
             customerContactInput.type = 'tel';
             customerContactInput.placeholder = '06 12345678';
@@ -483,67 +810,45 @@ document.addEventListener('DOMContentLoaded', () => {
         optionEmail.addEventListener('click', () => {
             optionEmail.classList.add('active');
             optionWhatsapp.classList.remove('active');
-
             const input = optionEmail.querySelector('input');
             if (input) input.checked = true;
-
             contactInputLabel.textContent = 'E-mailadres *';
             customerContactInput.type = 'email';
             customerContactInput.placeholder = 'jouwnaam@gmail.com';
         });
     }
 
-    // === NAAR STAP 2 ===
-    if (proceedToStep2Btn) {
-        proceedToStep2Btn.addEventListener('click', () => {
-            if (cart.length === 0) {
-                alert('Voeg eerst producten toe aan je winkelmand!');
-                return;
-            }
-
-            const details = cart.map(item => {
-                const quantity = Math.max(1, Number(item.quantity) || 1);
-                return `${quantity}x ${item.name} (${item.color || ''}) - ${formatCartItemPrice(item, quantity)}`;
-            });
-
-            const subtotal = cart.reduce(
-                (sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0
-            );
-            const customOnly = cart.every(isCustomCartItem);
-
-            let discountAmount = 0;
-            if (appliedDiscount.percentage > 0) {
-                discountAmount = subtotal * (appliedDiscount.percentage / 100);
-            } else if (appliedDiscount.fixedAmount > 0) {
-                discountAmount = appliedDiscount.fixedAmount;
-            }
-
-            const finalTotal = Math.max(0, subtotal - discountAmount);
-
-            details.push('');
-            details.push(`Subtotaal: ${customOnly ? 'Prijs In Overleg' : formatPrice(subtotal)}`);
-
-            if (appliedDiscount.code) {
-                details.push(`Kortingscode (${appliedDiscount.code}): -${formatPrice(discountAmount)}`);
-            }
-
-            details.push(`Totaalbedrag: ${customOnly ? 'Prijs In Overleg' : formatPrice(finalTotal)}`);
-
-            if (cartDetailsInput) cartDetailsInput.value = details.join('\n');
-
-            if (checkoutStep1) checkoutStep1.classList.remove('active');
-            if (checkoutStep2) checkoutStep2.classList.add('active');
+    function buildOrderSummaryLines() {
+        const lines = cart.map(item => {
+            const quantity = Math.max(1, Number(item.quantity) || 1);
+            const metaText = getItemMetaText(item);
+            return `${quantity}x ${item.name}${metaText ? ` (${metaText})` : ''} - ${formatCartItemPrice(item, quantity)}`;
         });
+        const { subtotal, discountAmount, finalTotal, customOnly } = calculateTotals();
+        lines.push('');
+        lines.push(`Subtotaal: ${customOnly ? 'Prijs In Overleg' : formatPrice(subtotal)}`);
+        if (appliedDiscount.code) {
+            lines.push(`Kortingscode (${appliedDiscount.code}): -${formatPrice(discountAmount)}`);
+        }
+        lines.push(`Totaalbedrag: ${customOnly ? 'Prijs In Overleg' : formatPrice(finalTotal)}`);
+        return lines.join('\n');
     }
 
-    if (backToStep1Btn) {
-        backToStep1Btn.addEventListener('click', () => {
-            if (checkoutStep2) checkoutStep2.classList.remove('active');
-            if (checkoutStep1) checkoutStep1.classList.add('active');
-        });
-    }
+    proceedToStep2Btn?.addEventListener('click', () => {
+        if (cart.length === 0) {
+            alert('Voeg eerst producten toe aan je winkelmand!');
+            return;
+        }
+        if (cartDetailsInput) cartDetailsInput.value = buildOrderSummaryLines();
+        checkoutStep1?.classList.remove('active');
+        checkoutStep2?.classList.add('active');
+    });
 
-    // === BESTELLING VERSTUREN ===
+    backToStep1Btn?.addEventListener('click', () => {
+        checkoutStep2?.classList.remove('active');
+        checkoutStep1?.classList.add('active');
+    });
+
     if (orderForm) {
         orderForm.addEventListener('submit', async event => {
             event.preventDefault();
@@ -565,40 +870,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const items = cart.map(item => {
                 const quantity = Math.max(1, Number(item.quantity) || 1);
-                const unitPrice = Math.round((Number(item.price) || 0) * 100) / 100;
+                const unitPrice = getEffectiveUnitPrice(item);
+                const metaText = getItemMetaText(item);
                 return {
                     productId: String(item.id ?? ''),
                     name: String(item.name ?? ''),
                     color: String(item.color ?? ''),
+                    engravingName: String(item.engravingName || ''),
+                    meta: metaText,
                     quantity,
                     isCustom: isCustomCartItem(item),
                     unitPrice,
                     lineTotal: Math.round(unitPrice * quantity * 100) / 100
                 };
             });
-            const subtotal = cart.reduce(
-                (sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0
-            );
 
-            let discountAmount = 0;
-            if (appliedDiscount.percentage > 0) {
-                discountAmount = subtotal * (appliedDiscount.percentage / 100);
-            } else if (appliedDiscount.fixedAmount > 0) {
-                discountAmount = appliedDiscount.fixedAmount;
-            }
+            const { subtotal, discountAmount, finalTotal } = calculateTotals();
+            const detailsTekst = buildOrderSummaryLines();
 
-            const finalTotal = Math.round(Math.max(0, subtotal - discountAmount) * 100) / 100;
-            const customOnly = cart.every(isCustomCartItem);
-            const details = items.map(item =>
-                `${item.quantity}x ${item.name} (${item.color}) - ${item.isCustom ? 'Prijs In Overleg' : formatPrice(item.lineTotal)}`
-            );
-            details.push('');
-            details.push(`Subtotaal: ${customOnly ? 'Prijs In Overleg' : formatPrice(subtotal)}`);
-            if (appliedDiscount.code) {
-                details.push(`Kortingscode (${appliedDiscount.code}): -${formatPrice(discountAmount)}`);
-            }
-            details.push(`Totaalbedrag: ${customOnly ? 'Prijs In Overleg' : formatPrice(finalTotal)}`);
-            const detailsTekst = details.join('\n');
             const cartSnapshot = JSON.stringify({
                 items,
                 total: finalTotal,
@@ -624,9 +913,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const orderItemsJson = JSON.stringify({
                 orderId,
                 items,
-                subtotal: Math.round(subtotal * 100) / 100,
+                subtotal,
                 discountCode: appliedDiscount.code || '',
-                discountAmount: Math.round(discountAmount * 100) / 100,
+                discountAmount,
                 total: finalTotal,
                 currency: 'EUR'
             });
@@ -672,17 +961,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     return true;
                 });
 
-            let results = [];
             try {
-                results = await Promise.allSettled([sendToSheet, sendEmail]);
+                await Promise.allSettled([sendToSheet, sendEmail]);
                 if (!pendingOrder.sheetSubmitted || !pendingOrder.emailSubmitted) {
-                    throw new Error('The order did not complete in both services.');
+                    throw new Error('Niet beide services voltooid.');
                 }
                 showSuccessScreen(contactMethod);
             } catch (error) {
-                console.error('Bestelling versturen mislukt:', error, results);
+                console.error('Bestelling versturen mislukt:', error);
                 alert('Er ging iets mis bij het versturen van je bestelling. Probeer het opnieuw.');
-
                 if (submitBtn) {
                     submitBtn.textContent = 'Verstuur Bestelling';
                     submitBtn.disabled = false;
@@ -692,7 +979,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showSuccessScreen(method) {
-        if (checkoutModal) checkoutModal.classList.remove('open');
+        checkoutModal?.classList.remove('open');
 
         if (successMessageText) {
             successMessageText.textContent =
@@ -701,7 +988,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     : 'We hebben je bestelling in goede orde ontvangen! Zodra we bezig zijn met je bestelling, sturen we je een berichtje met een betaalverzoek via e-mail.';
         }
 
-        if (successModal) successModal.classList.add('open');
+        successModal?.classList.add('open');
 
         cart = [];
         pendingOrder = null;
@@ -720,13 +1007,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    if (finishOrderBtn) {
-        finishOrderBtn.addEventListener('click', () => {
-            if (successModal) successModal.classList.remove('open');
+    finishOrderBtn?.addEventListener('click', () => {
+        successModal?.classList.remove('open');
+    });
+
+    // === DEELBARE LINK (?product=...) BIJ LADEN ===
+    const initialParam = new URLSearchParams(window.location.search).get('product');
+    if (initialParam) {
+        const targetSlug = slugify(initialParam);
+        const matchingCard = Array.from(document.querySelectorAll('article.product-card')).find(card => {
+            const t = card.querySelector('.product-title');
+            return t && slugify(t.textContent) === targetSlug;
         });
+        if (matchingCard) {
+            setTimeout(() => openProductDetail(matchingCard), 80);
+        }
     }
 
     // === INITIALISEREN ===
     updateCartUI();
 });
-

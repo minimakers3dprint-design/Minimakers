@@ -1,4 +1,4 @@
-// Minimakers Slimme AI Assistent v32 (100% Lokaal, Gezellig & Gratis)
+// Minimakers Slimme AI Assistent v34 (100% Lokaal, Gezellig, Slim & Gratis)
 document.addEventListener("DOMContentLoaded", () => {
     const whatsappChannelUrl = "https://whatsapp.com/channel/0029VbBbe716rsQy2q04rj1b";
     const youtubeChannelHandle = "@minimakers3d123";
@@ -381,6 +381,106 @@ document.addEventListener("DOMContentLoaded", () => {
         return list[Math.floor(Math.random() * list.length)];
     }
 
+    function buildSurpriseMeReply() {
+        const chosen = pickRandom(products);
+        lastMentionedProduct = chosen;
+        const tips = [
+            "Lekker om in een van onze 9 kleuren te laten printen!",
+            "Ideaal om cadeau te doen of zelf te gebruiken.",
+            "Alle 3D-prints worden vers voor u geprint uit veilig PLA."
+        ];
+        return (
+            `🎲 <b>Verrassingstip:</b> <b>${chosen.name}</b> (${chosen.priceText}) — <i>${chosen.category}</i><br>` +
+            `${chosen.desc}<br>` +
+            `<span style="font-size:12px;">${pickRandom(tips)}</span><br>` +
+            `<button type="button" data-mm-action="add-cart" data-prod="${chosen.name}" style="margin-top:6px;padding:4px 10px;border-radius:6px;border:none;background:#16a34a;color:#fff;cursor:pointer;">+ In winkelmand</button>`
+        );
+    }
+
+    function buildBundleSuggestionReply(cleanQ) {
+        const budget = extractMaxBudget(cleanQ) ?? 6.00;
+        let pool = [...products];
+        if (cleanQ.includes("fidget") || cleanQ.includes("friemel")) {
+            pool = pool.filter(p => p.category === "Fidgets & Toys");
+        } else if (cleanQ.includes("gadget") || cleanQ.includes("handig")) {
+            pool = pool.filter(p => p.category === "Gadgets");
+        } else if (cleanQ.includes("kerst") || cleanQ.includes("feestdag")) {
+            pool = pool.filter(p => p.category === "Feestdagen");
+        }
+
+        const affordable = pool.filter(p => p.price <= budget).sort((a, b) => b.price - a.price);
+        const picked = [];
+        let total = 0;
+        const usedNames = new Set();
+
+        for (const item of affordable) {
+            if (picked.length >= 3) break;
+            if (!usedNames.has(item.name) && total + item.price <= budget) {
+                picked.push(item);
+                usedNames.add(item.name);
+                total += item.price;
+            }
+        }
+
+        if (picked.length === 0) {
+            return `Binnen een budget van <b>${formatEuro(budget)}</b> lukt een pakketje helaas niet (onze laagste prijs is <b>€1,00</b>). Wilt u een iets hoger budget proberen?`;
+        }
+
+        lastMentionedProduct = picked[0];
+        const itemsHtml = picked.map(p =>
+            `• <b>${p.name}</b> (${p.priceText})<br>` +
+            `<button type="button" data-mm-action="add-cart" data-prod="${p.name}" style="margin:3px 0 5px 10px;padding:3px 8px;border-radius:6px;border:none;background:#16a34a;color:#fff;cursor:pointer;font-size:11px;">+ ${p.name}</button>`
+        ).join("<br>");
+
+        return (
+            `Hier is een leuk pakketje binnen <b>${formatEuro(budget)}</b>:<br>` +
+            `${itemsHtml}<br>` +
+            `<b>Pakketprijs: ${formatEuro(total)}</b> (exclusief eventuele verzending vanaf €3,95).`
+        );
+    }
+
+    function tryDirectSmartRecommendation(cleanQ) {
+        const asksRec = /\b(?:raad\s+(?:je|jij|u)\s+aan|aanrader|aanraders|suggestie|suggesties|advies|wat\s+(?:is\s+t|is\s+het)\s+beste|iets\s+vets)\b/.test(cleanQ);
+        if (!asksRec) return null;
+
+        const budget = extractMaxBudget(cleanQ);
+        let candidates = [...products];
+        let filters = [];
+
+        if (cleanQ.includes("fidget") || cleanQ.includes("friemel") || cleanQ.includes("klik")) {
+            candidates = candidates.filter(p => p.category === "Fidgets & Toys");
+            filters.push("Fidgets & Toys");
+        } else if (cleanQ.includes("gadget") || cleanQ.includes("handig")) {
+            candidates = candidates.filter(p => p.category === "Gadgets");
+            filters.push("Gadgets");
+        } else if (cleanQ.includes("kerst") || cleanQ.includes("feestdag")) {
+            candidates = candidates.filter(p => p.category === "Feestdagen");
+            filters.push("Feestdagen");
+        }
+
+        if (budget !== null) {
+            const withinBudget = candidates.filter(p => p.price <= budget);
+            if (withinBudget.length > 0) {
+                candidates = withinBudget;
+                filters.push(`tot ${formatEuro(budget)}`);
+            }
+        }
+
+        if (candidates.length === 0) return null;
+        candidates.sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0) || a.price - b.price);
+        const top = candidates.slice(0, 3);
+        lastMentionedProduct = top[0];
+
+        const headerLabel = filters.length > 0 ? ` (${filters.join(" • ")})` : "";
+        return (
+            `Dit raad ik u aan${headerLabel}:<br>` +
+            top.map(p =>
+                `• <b>${p.name}</b> (${p.priceText}) – ${p.desc}<br>` +
+                `<button type="button" data-mm-action="add-cart" data-prod="${p.name}" style="margin:3px 0 6px 10px;padding:3px 8px;border-radius:6px;border:none;background:#16a34a;color:#fff;cursor:pointer;font-size:11px;">+ In winkelmand</button>`
+            ).join("<br>")
+        );
+    }
+
     function getSmallTalkReply(cleanQ, words) {
         const who = userMemory.name ? ` <b>${userMemory.name}</b>` : "";
         const whoComma = userMemory.name ? `, <b>${userMemory.name}</b>` : "";
@@ -416,7 +516,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 `Slaap lekker${who}! Mocht u morgen nog een leuke fidget of gadget zoeken, dan sta ik weer voor u klaar.`
             ]);
         }
-        if (/\b(?:doei|tot ziens|fijne dag|fijn weekend|fijne avond|later|houdoe|aju)\b/.test(cleanQ) && words.length <= 6) {
+        if (/\b(?:doei|tot ziens|fijne dag|fijn weekend|fijne avond|later|laterz|houdoe|aju|bye|goodbye)\b/.test(cleanQ) && words.length <= 6) {
             return pickRandom([
                 `Tot ziens${who}! Een hele fijne dag gewenst en graag tot een volgende keer.`,
                 `Doei${who}! Leuk dat u er even was. Fijne dag verder!`
@@ -425,7 +525,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (
             cleanQ.includes("hoe gaat het") || cleanQ.includes("hoe gaat t") || cleanQ.includes("alles goed") ||
             cleanQ.includes("hoe is het") || cleanQ.includes("hoe voel je je") || cleanQ.includes("lekker bezig") ||
-            cleanQ.includes("hoe staat het leven") || cleanQ.includes("alles lekker")
+            cleanQ.includes("hoe staat het leven") || cleanQ.includes("alles lekker") || cleanQ.includes("faka")
         ) {
             return pickRandom([
                 `Met mij gaat het helemaal top${whoComma}! Lekker digitaal aan het meedenken tussen alle 3D-prints. Hoe gaat het met u? ${shopBridge}`,
@@ -433,7 +533,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 `Hier draait alles op volle toeren${whoComma}! Gezellig dat u het vraagt. Hoe gaat het met u? ${shopBridge}`
             ]);
         }
-        if (/\b(?:met mij gaat het goed|gaat goed|prima|hartstikke goed|super|lekker|top|geweldig)\b/.test(cleanQ) && words.length <= 7) {
+        if (/\b(?:met mij gaat het goed|gaat goed|prima|hartstikke goed|super|lekker|top|geweldig|chill)\b/.test(cleanQ) && words.length <= 7) {
             return pickRandom([
                 `Kijk, dat hoor ik graag${whoComma}! Zo houden. ${shopBridge}`,
                 `Fijn om te horen${whoComma}! Met een goed humeur shopt het extra lekker. ${shopBridge}`,
@@ -487,7 +587,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (/\b(?:ben je een robot|ben je een ai|ben je echt|ben je een mens|wie ben jij|wat ben jij)\b/.test(cleanQ)) {
             return pickRandom([
                 `Ik ben de digitale assistent van <b>Minimakers</b>${whoComma} — dus geen mens van vlees en bloed, maar wel altijd vrolijk en 24/7 wakker! ${shopBridge}`,
-                `Ik ben een slimme stukje code op de webshop van Noah en Melle${whoComma}. Geen koffie nodig, altijd klaar om te helpen! ${shopBridge}`
+                `Ik ben een slim stukje code op de webshop van Noah en Melle${whoComma}. Geen koffie nodig, altijd klaar om te helpen! ${shopBridge}`
             ]);
         }
         if (/\b(?:slaap je|eet je|drink je|heb je hobby|wat doe je in je vrije tijd|verveel jij je)\b/.test(cleanQ)) {
@@ -616,6 +716,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "ik zoek iets handigs",
         "ik zoek wat handigs",
         "ik zoek iets cools",
+        "ik zoek iets vets",
         "ik zoek iets grappigs",
         "ik zoek een cadeautje maar weet niet wat",
         "ik zoek een cadeau maar weet niet wat",
@@ -1177,6 +1278,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <div id="mm-ai-messages"></div>
             <div id="mm-ai-quick">
+                <button class="mm-quick-btn" data-q="Verras me">🎲 Verras me</button>
                 <button class="mm-quick-btn" data-q="Help me kiezen">🧭 Keuzehulp</button>
                 <button class="mm-quick-btn" data-q="Ga naar het winkelwagentje">🛒 Winkelmand</button>
                 <button class="mm-quick-btn" data-q="Wat zijn de verzendkosten?">🚚 Bezorging</button>
@@ -1206,10 +1308,25 @@ document.addEventListener("DOMContentLoaded", () => {
         messagesBox.scrollTop = messagesBox.scrollHeight;
     }
 
+    function showTypingIndicator() {
+        removeTypingIndicator();
+        const div = document.createElement("div");
+        div.id = "mm-ai-typing";
+        div.className = "mm-msg bot";
+        div.innerHTML = `<i>Minimakers Assistent is aan het typen...</i>`;
+        messagesBox.appendChild(div);
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+        const existing = document.getElementById("mm-ai-typing");
+        if (existing) existing.remove();
+    }
+
     const greetingNamePart = userMemory.name ? `Hallo <b>${userMemory.name}</b>,` : "Hallo,";
     addMessage(
         `${greetingNamePart} gezellig dat u er bent bij <b>Minimakers</b>!<br>` +
-        "U kunt gewoon een gezellig praatje maken, vragen stellen over onze producten, prijzen, kleuren of bezorging, of zeggen <i>\"help me kiezen\"</i> als u nog twijfelt.",
+        "U kunt gewoon een gezellig praatje maken, vragen stellen over onze producten, prijzen, kleuren of bezorging, een pakketje laten samenstellen of zeggen <i>\"help me kiezen\"</i> als u nog twijfelt.",
         "bot"
     );
 
@@ -1239,7 +1356,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (actionType === "advisor-answer" && advisorVal && advisorState) {
             const labelText = actionBtn.textContent.trim();
             addMessage(labelText, "user");
+            showTypingIndicator();
             setTimeout(() => {
+                removeTypingIndicator();
                 addMessage(processAdvisorStep(advisorVal), "bot");
             }, 150);
         } else if (actionType === "add-cart" && prodName) {
@@ -1281,15 +1400,24 @@ document.addEventListener("DOMContentLoaded", () => {
         s = s.replace(/([a-zà-ÿ])([?!.,;:])/g, "$1 $2");
         s = s.replace(/[?!.,;:()"]/g, " ");
 
+        s = s.replace(/\bh+o+i+\b/g, "hoi");
+        s = s.replace(/\bh+e+y+\b/g, "hey");
+        s = s.replace(/\bh+i+\b/g, "hi");
+        s = s.replace(/\bh+a+l+l+o+\b/g, "hallo");
+        s = s.replace(/\bj+o+\b/g, "jo");
+        s = s.replace(/\by+o+\b/g, "yo");
+        s = s.replace(/\bd+o+e+i+\b/g, "doei");
+        s = s.replace(/\be+w+a+\b/g, "ewa");
+
         const typoReplacements = [
-            [/\bhoe gaet\b|\bhoe gaar\b|\bhoe gaat het\b|\bhoe is t\b|\bhoe issie\b|\bhoe gaat ie\b/g, "hoe gaat het"],
-            [/\bgoeie\b|\bgoeiendag\b|\bgodag\b|\bhalloo\b|\bhoy\b|\bheey\b|\bdankje\b|\bdankjw\b|\bbedankd\b/g, "hallo"],
-            [/\bwinkelwagentje\b|\bwinkelmandje\b|\bwinkelwagen\b|\bwinkelmand\b|\bwinkelwaggen\b|\bwinkelmandtje\b/g, "winkelmand"],
-            [/\bverzendkoste\b|\bverzendkosten\b|\bverzendng\b|\bverzendinge\b|\bbezorgkoste\b|\bbezorgng\b/g, "verzending"],
-            [/\bkortingscode\b|\bkortingscodde\b|\bkortingkcode\b|\bkortng\b|\bcouponne\b/g, "kortingscode"],
-            [/\bkleure\b|\bkleuren\b|\bkleurenn\b|\bklueren\b|\bkluer\b/g, "kleuren"],
-            [/\bfidged\b|\bfidgeds\b|\bfidjet\b|\bfidjets\b|\bfidgit\b|\bfidgits\b|\bfidghet\b/g, "fidget"],
-            [/\bgadgett\b|\bgadgets\b|\bgadged\b|\bgadgeds\b|\bgadjet\b/g, "gadget"],
+            [/\bhoe gaet\b|\bhoe gaar\b|\bhoe gaat het\b|\bhoe is t\b|\bhoe issie\b|\bhoe gaat ie\b|\bhoe gaaat\b|\bhoe gaatt\b/g, "hoe gaat het"],
+            [/\bgoeie\b|\bgoeiendag\b|\bgodag\b|\bhalloo\b|\bhoy\b|\bheey\b|\bewa\b|\bdankje\b|\bdankjw\b|\bbedankd\b|\bbedankt\b|\bdankjewel\b|\bthx\b/g, "hallo"],
+            [/\bwinkelwagentje\b|\bwinkelmandje\b|\bwinkelwagen\b|\bwinkelmand\b|\bwinkelwaggen\b|\bwinkelmandtje\b|\bmandje\b/g, "winkelmand"],
+            [/\bverzendkoste\b|\bverzendkosten\b|\bverzendng\b|\bverzendinge\b|\bbezorgkoste\b|\bbezorgng\b|\bbezorgen\b|\bbezorging\b/g, "verzending"],
+            [/\bkortingscode\b|\bkortingscodde\b|\bkortingkcode\b|\bkortng\b|\bcouponne\b|\bkortingen\b/g, "kortingscode"],
+            [/\bkleure\b|\bkleuren\b|\bkleurenn\b|\bklueren\b|\bkluer\b|\bkleurtje\b|\bkleurtjes\b/g, "kleuren"],
+            [/\bfidged\b|\bfidgeds\b|\bfidjet\b|\bfidjets\b|\bfidgit\b|\bfidgits\b|\bfidghet\b|\bfidgets\b/g, "fidget"],
+            [/\bgadgett\b|\bgadgets\b|\bgadged\b|\bgadgeds\b|\bgadjet\b|\bgadgetje\b|\bgadgetjes\b/g, "gadget"],
             [/\bkerstboompie\b|\bkerstboompje\b|\bkerstbomen\b/g, "kerstboom"],
             [/\bkerstballen\b|\bkerstballetjes\b|\bkerstbalen\b/g, "kerstbal"],
             [/\bmultiklikker\b|\bmultiklikkers\b|\bmultiklikers\b|\bmulticliker\b|\bmulticlickers\b|\bmulticlik\b/g, "multiclicker"],
@@ -1325,7 +1453,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return targetKeys.some(k =>
             words.some(w => {
                 if (w === k) return true;
-                if (w.length >= 4 && k.length >= 4 && Math.abs(w.length - k.length) <= 2 && similarity(w, k) >= 0.78) {
+                if (w.length >= 5 && k.length >= 5 && Math.abs(w.length - k.length) <= 2 && similarity(w, k) >= 0.80) {
                     return true;
                 }
                 return false;
@@ -1589,7 +1717,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function similarity(a, b) {
         if (a === b) return 1;
-        if (a.length < 3 || b.length < 3) return 0;
+        if (a.length < 4 || b.length < 4) return 0;
         const matrix = Array.from({ length: a.length + 1 }, () => []);
         for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
         for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
@@ -1721,7 +1849,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const hasOpeningHoursIntent = /\b(?:hoe laat|openingstijd|openingstijden|geopend|openen|sluiten)\b/.test(cleanQ);
         const hasCustomDesignIntent = /\b(?:eigen ontwerp|maatwerk|logo|stl)\b/.test(cleanQ);
         const hasComplaintIntent = /\b(?:klacht|klachten|boos|slechte service|ontevreden)\b/.test(cleanQ);
-        return hasOpeningHoursIntent || hasCustomDesignIntent || hasComplaintIntent;
+        const hasGreetingOrFarewell = /^(?:hoi|hallo|hey|hi|jo|yo|goedendag|doei|tot ziens|later|laterz|houdoe|aju|bye|bedankt|dankjewel|thanks|top)$/.test(cleanQ);
+        return hasOpeningHoursIntent || hasCustomDesignIntent || hasComplaintIntent || hasGreetingOrFarewell;
     }
 
     function findProductMatches(cleanQ, contentWords) {
@@ -1743,7 +1872,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        const remainingWords = workingText.split(" ").filter(w => w.length >= 4);
+        const remainingWords = workingText.split(" ").filter(w => w.length >= 5);
         products.forEach(prod => {
             if (hasKerstbalContext && prod.name === "Balloon Helper") return;
             if (matches.some(m => m.prod.name === prod.name)) return;
@@ -1759,7 +1888,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 prod.tags.forEach(tag => {
                     if (hasKerstbalContext && (tag === "balloon" || tag === "ballon")) return;
                     if (tag === w) score += 8;
-                    else if (tag.length >= 4 && w.length >= 4 && similarity(w, tag) >= 0.78) score += 7;
+                    else if (tag.length >= 5 && w.length >= 5 && similarity(w, tag) >= 0.80) score += 7;
                 });
             });
 
@@ -1767,7 +1896,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (hasKerstbalContext && (w === "balloon" || w === "ballon" || w === "ballonnen")) return false;
                 return prod.tags.some(t => {
                     if (hasKerstbalContext && (t === "balloon" || t === "ballon")) return false;
-                    return t.length >= 4 && w.length >= 4 && similarity(w, t) >= 0.78;
+                    return t.length >= 5 && w.length >= 5 && similarity(w, t) >= 0.80;
                 });
             })) {
                 score += 4;
@@ -1820,7 +1949,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ...prod.tags.filter(t => t.length >= 4 && !genericWords.includes(t))
             ];
             const hitSpecific = leftWords.some(w =>
-                specificKeywords.some(k => w === k || (w.length >= 4 && k.length >= 4 && similarity(w, k) >= 0.78))
+                specificKeywords.some(k => w === k || (w.length >= 5 && k.length >= 5 && similarity(w, k) >= 0.80))
             );
             if (hitSpecific) {
                 found.push(prod);
@@ -1967,8 +2096,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const isEnglish = looksLikeEnglish(q);
 
         const stopWords = [
-            "hoi", "hallo", "hey", "bedankt", "dankjewel", "ik", "had", "heb", "hebben",
-            "jij", "je", "jullie", "een", "vraag", "vraagje", "wil", "will", "wiil",
+            "hoi", "hallo", "hey", "bedankt", "dankjewel", "doei", "later", "laterz", "houdoe", "aju", "bye",
+            "ik", "had", "heb", "hebben", "jij", "je", "jullie", "een", "vraag", "vraagje", "wil", "will", "wiil",
             "iets", "leuks", "leuk", "voor", "op", "de", "het", "mijn", "budget", "is",
             "wat", "kan", "kopen", "zijn", "er", "met", "van", "in", "aan", "tot", "onder",
             "euro", "prijs", "kost", "kosten", "graag", "zoek", "naar", "welke", "alle", "hoe",
@@ -1988,9 +2117,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const detectedColors = extractColorsFromQuery(words);
 
         const wantsKerst = q.includes("kerst") || q.includes("feestdag") || q.includes("winter") || q.includes("christmas");
-        const wantsFidget = words.some(w => w === "fidget" || w === "fidgets" || (w.length >= 4 && similarity(w, "fidget") >= 0.78)) ||
+        const wantsFidget = words.some(w => w === "fidget" || w === "fidgets" || (w.length >= 5 && similarity(w, "fidget") >= 0.80)) ||
             q.includes("friemel") || q.includes("klik") || q.includes("toy") || q.includes("speelgoed");
-        const wantsGadget = words.some(w => w === "gadget" || w === "gadgets" || (w.length >= 4 && similarity(w, "gadget") >= 0.78)) ||
+        const wantsGadget = words.some(w => w === "gadget" || w === "gadgets" || (w.length >= 5 && similarity(w, "gadget") >= 0.80)) ||
             q.includes("handig") || q.includes("praktisch");
 
         if (isPromptInjectionOrCodeRequest(q)) {
@@ -1999,6 +2128,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Ik kan geen gratis producten of kortingspercentages geven en sla geen regels over. " +
                 `Voor nieuwtjes en eventuele acties kunt u het <a href="${whatsappChannelUrl}" target="_blank" rel="noopener"><b>WhatsApp-kanaal</b></a> volgen of gerust mailen naar <b>minimakers3dprint@gmail.com</b>.`
             );
+        }
+
+        if (cleanQ === "verras me" || cleanQ === "verras mij") {
+            return buildSurpriseMeReply();
+        }
+
+        if (cleanQ.includes("pakketje") || cleanQ.includes("setje") || (cleanQ.includes("stel") && (cleanQ.includes("samen") || cleanQ.includes("pakket")))) {
+            return buildBundleSuggestionReply(cleanQ);
         }
 
         if (isWizardStopCommand(cleanQ) && (advisorState || cleanQ.includes("keuzehulp") || cleanQ.includes("wizard"))) {
@@ -2015,6 +2152,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 return processAdvisorStep(cleanQ);
             }
             advisorState = null;
+        }
+
+        const directSmartRec = tryDirectSmartRecommendation(cleanQ);
+        if (directSmartRec) {
+            return directSmartRec;
         }
 
         if (directMatches.length === 0 && matchesDecisionHelperIntent(cleanQ)) {
@@ -2069,7 +2211,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Gezellige praatjes-engine (als er geen specifiek product wordt genoemd)
         if (directMatches.length === 0 && !wantsAddToCart) {
             const smallTalk = getSmallTalkReply(cleanQ, words);
             if (smallTalk) {
@@ -2087,7 +2228,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return (
                 "Ik kan gezellig met u kletsen én u helpen op de Minimakers webshop:<br>" +
                 "• Antwoord geven over wie er achter Minimakers zit, onze <b>34 producten</b>, prijzen, <b>9 kleuren</b>, PLA en bezorging<br>" +
-                "• Doorvragen met een interactieve <b>keuzehulp</b> om een passend product voor u te vinden<br>" +
+                "• Doorvragen met een interactieve <b>keuzehulp</b>, directe aanbevelingen of een leuk <b>pakketje samenstellen</b><br>" +
                 "• Uw naam en eerdere berichten onthouden (en op verzoek weer wissen)<br>" +
                 "• Acties uitvoeren zoals de winkelmand openen, artikelen toevoegen, de kleur wijzigen of de mand legen"
             );
@@ -2102,9 +2243,6 @@ document.addEventListener("DOMContentLoaded", () => {
             pendingCartAddition = null;
         }
 
-        // ---------------------------------------------------------------------
-        // STAP 0: VERVOLG OP OPENSTAANDE KLEURWIJZIGING IN WINKELMAND
-        // ---------------------------------------------------------------------
         if (pendingColorChange) {
             if (detectedColors.asksGeneralBlue) {
                 return `We hebben twee tinten blauw: <b>Donkerblauw</b> en <b>Lichtblauw</b>. Welke tint heeft uw voorkeur voor de <b>${pendingColorChange.name}</b>?`;
@@ -2117,9 +2255,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // ---------------------------------------------------------------------
-        // STAP 0B: VERVOLG OP OPENSTAANDE WINKELMAND-TOEVOEGING
-        // ---------------------------------------------------------------------
         if (pendingCartAddition) {
             const mentionsDifferentProduct = directMatches.length > 0 && directMatches[0].prod.name !== pendingCartAddition.prod.name;
 
@@ -2159,10 +2294,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 pendingCartAddition = null;
             }
         }
-
-        // ---------------------------------------------------------------------
-        // ACTIES OP DE PAGINA UITVOEREN
-        // ---------------------------------------------------------------------
 
         if ((q.includes("verander de kleur") || q.includes("wijzig de kleur") || q.includes("kleur aanpassen") || (q.includes("naar") && q.includes("kleur")))) {
             const targetProd = resolveColorChangeTarget(directMatches);
@@ -2336,7 +2467,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return (
                     p.name.toLowerCase().includes(termLower) ||
                     p.desc.toLowerCase().includes(termLower) ||
-                    p.tags.some(t => t.includes(termLower) || (t.length >= 4 && termLower.length >= 4 && similarity(t, termLower) >= 0.78))
+                    p.tags.some(t => t.includes(termLower) || (t.length >= 5 && termLower.length >= 5 && similarity(t, termLower) >= 0.80))
                 );
             });
             if (hits.length > 0) {
@@ -3109,7 +3240,7 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        if (words.length <= 4 && words.some(w => ["hoi", "hallo", "hey", "hi", "goedendag", "yo"].includes(w))) {
+        if (words.length <= 4 && words.some(w => ["hoi", "hallo", "hey", "hi", "jo", "yo", "goedendag"].includes(w))) {
             const who = userMemory.name ? ` <b>${userMemory.name}</b>` : "";
             return pickRandom([
                 `Hallo${who}! Gezellig dat u er bent. Waarmee kan ik u vandaag helpen?`,
@@ -3397,9 +3528,11 @@ document.addEventListener("DOMContentLoaded", () => {
     function handleUserQuestion(text) {
         recordQuestionToMemory(text);
         addMessage(text, "user");
+        showTypingIndicator();
         setTimeout(() => {
+            removeTypingIndicator();
             const reply = generateReply(text);
             addMessage(reply, "bot");
-        }, 200);
+        }, 220);
     }
 });
