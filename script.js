@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const categorySelect = document.getElementById('category-select');
     const sortSelect = document.getElementById('sort-select');
     const productGrid = document.querySelector('.products-grid');
+    const productsMainSection = document.getElementById('producten') || document.querySelector('main.main-content');
 
     const openCartBtn = document.getElementById('open-cart-btn');
     const closeCartBtn = document.getElementById('close-cart-btn');
@@ -99,7 +100,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const submitBtn = document.getElementById('submit-order-btn');
 
     const detailOverlay = document.getElementById('product-detail-overlay');
-    const detailBackBtn = document.getElementById('detail-back-btn');
     const detailShareBtn = document.getElementById('detail-share-btn');
     const detailImg = document.getElementById('detail-product-image');
     const detailCat = document.getElementById('detail-product-category');
@@ -107,7 +107,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const detailPrice = document.getElementById('detail-product-price');
     const detailDesc = document.getElementById('detail-product-description');
     const detailControls = document.getElementById('detail-controls');
-    const detailAddBtn = document.getElementById('detail-add-to-cart-btn');
 
     let activeDetailCard = null;
     let activeSelectPairs = [];
@@ -380,7 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // === VERGROOT PRODUCTSCHERM ===
+    // === VERGROOT PRODUCTSCHERM (TELEFOONVRIENDELIJK) ===
     function openProductDetail(card) {
         if (!card || !detailOverlay) return;
         activeDetailCard = card;
@@ -444,18 +443,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Graveeroptie (+ €1,00)
             const engraveBox = document.createElement('div');
-            engraveBox.className = 'detail-field-row';
-            engraveBox.style.padding = '12px';
-            engraveBox.style.borderRadius = '10px';
-            engraveBox.style.border = '1px solid #d1d5db';
-            engraveBox.style.background = '#f9fafb';
+            engraveBox.className = 'detail-field-row detail-engrave-box';
 
             const checkWrap = document.createElement('label');
-            checkWrap.style.display = 'flex';
-            checkWrap.style.alignItems = 'center';
-            checkWrap.style.gap = '8px';
-            checkWrap.style.cursor = 'pointer';
-            checkWrap.style.margin = '0';
+            checkWrap.className = 'detail-engrave-check';
 
             const engraveCheckbox = document.createElement('input');
             engraveCheckbox.type = 'checkbox';
@@ -466,16 +457,14 @@ document.addEventListener('DOMContentLoaded', () => {
             checkWrap.append(engraveCheckbox, checkText);
 
             const engraveInputWrap = document.createElement('div');
+            engraveInputWrap.className = 'detail-engrave-input-wrap';
             engraveInputWrap.style.display = 'none';
-            engraveInputWrap.style.marginTop = '8px';
 
             const engraveInput = document.createElement('input');
             engraveInput.type = 'text';
             engraveInput.maxLength = 30;
             engraveInput.placeholder = 'Vul de naam in om te graveren...';
             engraveInput.className = 'detail-qty-input';
-            engraveInput.style.width = '100%';
-            engraveInput.style.boxSizing = 'border-box';
 
             engraveInputWrap.appendChild(engraveInput);
             engraveBox.append(checkWrap, engraveInputWrap);
@@ -523,6 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activeQtyInput = qtyInput;
         }
 
+        detailOverlay.scrollTop = 0;
         detailOverlay.classList.add('open');
         document.body.style.overflow = 'hidden';
 
@@ -534,7 +524,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function closeProductDetail() {
+    function closeProductDetail(shouldScrollToProducts = false) {
+        const wasOpen = Boolean(detailOverlay?.classList.contains('open'));
         detailOverlay?.classList.remove('open');
         document.body.style.overflow = '';
         activeDetailCard = null;
@@ -548,9 +539,25 @@ document.addEventListener('DOMContentLoaded', () => {
             url.searchParams.delete('product');
             window.history.replaceState({}, '', url.toString());
         }
+
+        if (wasOpen && shouldScrollToProducts && productsMainSection) {
+            productsMainSection.style.display = '';
+            productsMainSection.classList.remove('hidden', 'd-none');
+            requestAnimationFrame(() => {
+                productsMainSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
     }
 
     document.addEventListener('click', event => {
+        const detailBackTrigger = event.target.closest('[data-detail-back]');
+        if (detailBackTrigger && detailOverlay?.contains(detailBackTrigger)) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeProductDetail(true);
+            return;
+        }
+
         const detailAddButton = event.target.closest('#detail-add-to-cart-btn');
         if (detailAddButton) {
             event.preventDefault();
@@ -590,7 +597,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 quantity: qty
             };
 
-            closeProductDetail();
+            closeProductDetail(false);
             addProductToCart(payload);
             return;
         }
@@ -603,15 +610,13 @@ document.addEventListener('DOMContentLoaded', () => {
         openProductDetail(card);
     });
 
-    detailBackBtn?.addEventListener('click', closeProductDetail);
-
     detailOverlay?.addEventListener('click', event => {
-        if (event.target === detailOverlay) closeProductDetail();
+        if (event.target === detailOverlay) closeProductDetail(false);
     });
 
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && detailOverlay?.classList.contains('open')) {
-            closeProductDetail();
+            closeProductDetail(false);
         }
     });
 
