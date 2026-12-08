@@ -392,8 +392,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return (
             `🎲 <b>Verrassingstip:</b> <b>${chosen.name}</b> (${chosen.priceText}) — <i>${chosen.category}</i><br>` +
             `${chosen.desc}<br>` +
-            `<span style="font-size:12px;">${pickRandom(tips)}</span><br>` +
-            `<button type="button" data-mm-action="add-cart" data-prod="${chosen.name}" class="mm-inline-btn mm-inline-btn-primary">+ In winkelmand</button>`
+            `<span style="font-size:12px;">${pickRandom(tips)}</span>` +
+            `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${chosen.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
         );
     }
 
@@ -429,7 +429,7 @@ document.addEventListener("DOMContentLoaded", () => {
         lastMentionedProduct = picked[0];
         const itemsHtml = picked.map(p =>
             `• <b>${p.name}</b> (${p.priceText}) ` +
-            `<button type="button" data-mm-action="add-cart" data-prod="${p.name}" class="mm-inline-btn mm-inline-btn-primary">+ ${p.name}</button>`
+            `<button type="button" data-mm-action="add-cart" data-prod="${p.name}" class="mm-ai-action-btn">+ ${p.name}</button>`
         ).join("<br>");
 
         return (
@@ -476,7 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
             `Dit raad ik u aan${headerLabel}:<br>` +
             top.map(p =>
                 `• <b>${p.name}</b> (${p.priceText}) – ${p.desc} ` +
-                `<button type="button" data-mm-action="add-cart" data-prod="${p.name}" class="mm-inline-btn mm-inline-btn-primary">+ In winkelmand</button>`
+                `<button type="button" data-mm-action="add-cart" data-prod="${p.name}" class="mm-ai-action-btn">+ In winkelmand</button>`
             ).join("<br>")
         );
     }
@@ -818,9 +818,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let advisorState = null;
 
     function renderAdvisorButtons(options) {
-        return `<div class="mm-choice-group">` +
+        return `<div class="mm-ai-msg-actions">` +
             options.map(opt =>
-                `<button type="button" data-mm-action="advisor-answer" data-val="${opt.value}" class="mm-choice-btn">${opt.label}</button>`
+                `<button type="button" data-mm-action="advisor-answer" data-val="${opt.value}" class="mm-ai-action-btn mm-ai-action-btn--secondary">${opt.label}</button>`
             ).join("") +
             `</div>`;
     }
@@ -1019,10 +1019,10 @@ document.addEventListener("DOMContentLoaded", () => {
         lastMentionedProduct = topPicks[0];
 
         const cardsHtml = topPicks.map(p =>
-            `<div class="mm-rec-card">` +
+            `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--mm-ai-border);">` +
             `<b>${p.name}</b> — <b>${p.priceText}</b> (${p.category})<br>` +
-            `<span style="font-size:12px;">${p.desc}</span><br>` +
-            `<button type="button" data-mm-action="add-cart" data-prod="${p.name}" class="mm-inline-btn mm-inline-btn-primary">+ In winkelmand</button>` +
+            `<span style="font-size:12px;">${p.desc}</span>` +
+            `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${p.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>` +
             `</div>`
         ).join("");
 
@@ -1030,7 +1030,7 @@ document.addEventListener("DOMContentLoaded", () => {
             `Op basis van uw antwoorden (<b>${reasonParts.join(" • ")}</b>) raad ik dit aan:${budgetNote}` +
             cardsHtml +
             safetyNote +
-            `<div style="margin-top:6px;font-size:12px;">Wilt u opnieuw kiezen? Typ dan gerust <i>"help me kiezen"</i>.</div>`
+            `<div style="margin-top:8px;font-size:12px;">Wilt u opnieuw kiezen? Typ dan gerust <i>"help me kiezen"</i>.</div>`
         );
     }
 
@@ -1264,28 +1264,36 @@ document.addEventListener("DOMContentLoaded", () => {
     let pendingCartAddition = null;
     let pendingColorChange = null;
 
-    // 2. HTML van de chatwidget opbouwen (mobiel-vriendelijk zonder heen-en-weer gedoe)
+    // 2. HTML van de chatwidget opbouwen passend bij ai-assistent.css
     const widgetHTML = `
-        <button id="mm-ai-launcher" type="button" aria-label="Open Minimakers AI Assistent">
-            <span>🤖</span><span>Minimakers Hulp</span>
+        <button id="mm-ai-launcher" type="button" aria-label="Open Minimakers AI Assistent" aria-expanded="false" aria-controls="mm-ai-window">
+            <span>🤖</span>
+            <span>Minimakers Hulp</span>
+            <span class="mm-ai-launcher-badge">AI</span>
         </button>
         <div id="mm-ai-window" role="dialog" aria-modal="false" aria-label="Minimakers Assistent">
-            <div id="mm-ai-header">
-                <div id="mm-ai-header-title">
-                    <span id="mm-ai-dot"></span> Minimakers Assistent
+            <div class="mm-ai-header">
+                <div class="mm-ai-title-wrap">
+                    <span class="mm-ai-status-dot" aria-hidden="true"></span>
+                    <div>
+                        <h2 class="mm-ai-title">Minimakers Assistent</h2>
+                        <p class="mm-ai-subtitle">100% lokaal • 34 3D-prints</p>
+                    </div>
                 </div>
-                <button id="mm-ai-close" type="button" aria-label="Sluiten">&times;</button>
+                <div class="mm-ai-header-actions">
+                    <button id="mm-ai-close" type="button" class="mm-ai-icon-btn" aria-label="Sluiten">&times;</button>
+                </div>
             </div>
-            <div id="mm-ai-quick">
-                <button type="button" class="mm-quick-btn" data-q="Verras me">🎲 Verras me</button>
-                <button type="button" class="mm-quick-btn" data-q="Help me kiezen">🧭 Keuzehulp</button>
-                <button type="button" class="mm-quick-btn" data-q="Ga naar het winkelwagentje">🛒 Winkelmand</button>
-                <button type="button" class="mm-quick-btn" data-q="Wat zijn de verzendkosten?">🚚 Bezorging</button>
-                <button type="button" class="mm-quick-btn" data-q="Welke kleuren hebben jullie?">🎨 Kleuren</button>
-                <button type="button" class="mm-quick-btn" data-q="Laat alleen fidgets zien">🧩 Fidgets</button>
+            <div class="mm-ai-quick-actions">
+                <button type="button" class="mm-ai-chip" data-q="Verras me">🎲 Verras me</button>
+                <button type="button" class="mm-ai-chip" data-q="Help me kiezen">🧭 Keuzehulp</button>
+                <button type="button" class="mm-ai-chip" data-q="Ga naar het winkelwagentje">🛒 Winkelmand</button>
+                <button type="button" class="mm-ai-chip" data-q="Wat zijn de verzendkosten?">🚚 Bezorging</button>
+                <button type="button" class="mm-ai-chip" data-q="Welke kleuren hebben jullie?">🎨 Kleuren</button>
+                <button type="button" class="mm-ai-chip" data-q="Laat alleen fidgets zien">🧩 Fidgets</button>
             </div>
-            <div id="mm-ai-messages"></div>
-            <form id="mm-ai-form">
+            <div id="mm-ai-messages" class="mm-ai-messages"></div>
+            <form id="mm-ai-form" class="mm-ai-form">
                 <input type="text" id="mm-ai-input" placeholder="Typ je vraag of praat gezellig..." autocomplete="off" />
                 <button type="submit" id="mm-ai-send">Stuur</button>
             </form>
@@ -1303,7 +1311,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function syncViewportHeight() {
         const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
         document.documentElement.style.setProperty("--mm-vh", `${vh}px`);
-        if (chatWindow && chatWindow.classList.contains("open")) {
+        if (chatWindow && chatWindow.classList.contains("is-open")) {
             messagesBox.scrollTop = messagesBox.scrollHeight;
         }
     }
@@ -1322,7 +1330,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function addMessage(htmlText, sender) {
         const div = document.createElement("div");
-        div.className = `mm-msg ${sender}`;
+        if (sender === "user") {
+            div.className = "mm-ai-msg mm-ai-msg--user";
+        } else if (sender === "system") {
+            div.className = "mm-ai-msg mm-ai-msg--system";
+        } else {
+            div.className = "mm-ai-msg mm-ai-msg--assistant";
+        }
         div.innerHTML = htmlText;
         messagesBox.appendChild(div);
         scrollMessagesToBottom();
@@ -1332,8 +1346,9 @@ document.addEventListener("DOMContentLoaded", () => {
         removeTypingIndicator();
         const div = document.createElement("div");
         div.id = "mm-ai-typing";
-        div.className = "mm-msg bot";
-        div.innerHTML = `<i>Minimakers Assistent is aan het typen...</i>`;
+        div.className = "mm-ai-typing";
+        div.setAttribute("aria-label", "Assistent is aan het typen");
+        div.innerHTML = `<span></span><span></span><span></span>`;
         messagesBox.appendChild(div);
         scrollMessagesToBottom();
     }
@@ -1351,7 +1366,8 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     function openChatWindow() {
-        chatWindow.classList.add("open");
+        chatWindow.classList.add("is-open");
+        launcher.setAttribute("aria-expanded", "true");
         syncViewportHeight();
         scrollMessagesToBottom();
         if (window.innerWidth > 640) {
@@ -1360,11 +1376,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function closeChatWindow() {
-        chatWindow.classList.remove("open");
+        chatWindow.classList.remove("is-open");
+        launcher.setAttribute("aria-expanded", "false");
     }
 
     launcher.addEventListener("click", () => {
-        if (chatWindow.classList.contains("open")) {
+        if (chatWindow.classList.contains("is-open")) {
             closeChatWindow();
         } else {
             openChatWindow();
@@ -1374,12 +1391,12 @@ document.addEventListener("DOMContentLoaded", () => {
     closeBtn.addEventListener("click", closeChatWindow);
 
     document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && chatWindow.classList.contains("open")) {
+        if (e.key === "Escape" && chatWindow.classList.contains("is-open")) {
             closeChatWindow();
         }
     });
 
-    document.querySelectorAll(".mm-quick-btn").forEach(btn => {
+    document.querySelectorAll(".mm-ai-chip").forEach(btn => {
         btn.addEventListener("click", () => {
             handleUserQuestion(btn.getAttribute("data-q"));
         });
@@ -1544,13 +1561,13 @@ document.addEventListener("DOMContentLoaded", () => {
             : "";
 
         const buttonsHtml = colors
-            .map(c => `<button type="button" data-mm-action="pick-color" data-color="${c}" class="mm-choice-btn">${c}</button>`)
+            .map(c => `<button type="button" data-mm-action="pick-color" data-color="${c}" class="mm-ai-action-btn mm-ai-action-btn--secondary">${c}</button>`)
             .join("");
 
         return (
             `${warningPrefix}In welke kleur wilt u <b>${qty}× ${prod.name}</b> (${prod.priceText}) graag in de winkelmand zetten?` +
-            `${setNote}${twoColorTip}<br>` +
-            `<div class="mm-choice-group">${buttonsHtml}</div>`
+            `${setNote}${twoColorTip}` +
+            `<div class="mm-ai-msg-actions">${buttonsHtml}</div>`
         );
     }
 
@@ -1659,14 +1676,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const setWord = setsCount === 1 ? "set" : "sets";
             const totalPiecesAdded = setsCount * 3;
             return (
-                `U vroeg ${qty} ${qty === 1 ? "kerstbal" : "kerstballen"}; kerstballen verkopen we alleen per set van 3 stuks voor <b>€2,00</b>, dus dat wordt <b>${setsCount} ${setWord} = ${totalPiecesAdded} stuks</b> in <b>${chosenColorText}</b> (${formatEuro(setsCount * 2.00)}, totaal voor dit item: <b>${formatEuro(linePrice)}</b>).<br>` +
-                `<button type="button" data-mm-action="open-cart" class="mm-inline-btn mm-inline-btn-primary">Bekijk winkelmand</button>`
+                `U vroeg ${qty} ${qty === 1 ? "kerstbal" : "kerstballen"}; kerstballen verkopen we alleen per set van 3 stuks voor <b>€2,00</b>, dus dat wordt <b>${setsCount} ${setWord} = ${totalPiecesAdded} stuks</b> in <b>${chosenColorText}</b> (${formatEuro(setsCount * 2.00)}, totaal voor dit item: <b>${formatEuro(linePrice)}</b>).` +
+                `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="open-cart" class="mm-ai-action-btn">Bekijk winkelmand</button></div>`
             );
         }
 
         return (
-            `Ik heb <b>${qty}× ${prod.name}</b> in de kleur <b>${chosenColorText}</b> (${prod.priceText}) aan de winkelmand toegevoegd!<br>` +
-            `<button type="button" data-mm-action="open-cart" class="mm-inline-btn mm-inline-btn-primary">Bekijk winkelmand</button>`
+            `Ik heb <b>${qty}× ${prod.name}</b> in de kleur <b>${chosenColorText}</b> (${prod.priceText}) aan de winkelmand toegevoegd!` +
+            `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="open-cart" class="mm-ai-action-btn">Bekijk winkelmand</button></div>`
         );
     }
 
@@ -1701,7 +1718,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function applySearchOnPage(term) {
         const searchInput = document.querySelector(
-            "#search, #searchInput, #search-input, input[type='search'], input[placeholder*='Zoek' i], input[placeholder*='3D' i]"
+            "#search-input, #search, #searchInput, #search-input, input[type='search'], input[placeholder*='Zoek' i], input[placeholder*='3D' i]"
         );
         if (searchInput && !searchInput.closest("#mm-ai-window")) {
             searchInput.value = term;
@@ -2624,7 +2641,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (aboutMinimakersQuery) {
             const photoHtml = asksPhoto
-                ? `<br><img src="melleennoah.jpeg" alt="Melle en Noah van Minimakers" class="mm-chat-img" />`
+                ? `<br><img src="melleennoah.jpeg" alt="Melle en Noah van Minimakers" style="max-width:100%;border-radius:10px;margin-top:6px;" />`
                 : "";
             return (
                 `Achter <b>Minimakers</b> zitten <b>Noah (12) en Melle (13)</b>, en Minimakers is ook te zien geweest in het <b>NOS Jeugdjournaal</b>. ` +
@@ -2875,8 +2892,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 `<b>Kerstbal</b> (Feestdagen)<br>` +
                 `Prijs: <b>3 voor €2,00</b> (we verkopen kerstballen alleen per set van 3 stuks)<br>` +
                 `Bij 1 gevraagde kerstbal wordt dat <b>1 set = 3 stuks</b> voor <b>€2,00</b>.<br>` +
-                `${kb.desc}<br>` +
-                `<button type="button" data-mm-action="add-cart" data-prod="Kerstbal" class="mm-inline-btn mm-inline-btn-primary">+ In winkelmand</button>`
+                `${kb.desc}` +
+                `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="Kerstbal" class="mm-ai-action-btn">+ In winkelmand</button></div>`
             );
         }
 
@@ -2996,8 +3013,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 lastMentionedProduct = popProd;
                 return (
                     `Op de webshop heeft de <b>${popProd.name}</b> (${popProd.priceText}) het label <b>Populair</b>.<br>` +
-                    `${popProd.desc}<br>` +
-                    `<button type="button" data-mm-action="add-cart" data-prod="${popProd.name}" class="mm-inline-btn mm-inline-btn-primary">+ In winkelmand</button>`
+                    `${popProd.desc}` +
+                    `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${popProd.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
                 );
             }
         }
@@ -3108,8 +3125,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (asksFollowUpPrice) {
             return (
-                `De <b>${lastMentionedProduct.name}</b> kost <b>${lastMentionedProduct.priceText}</b>.<br>` +
-                `<button type="button" data-mm-action="add-cart" data-prod="${lastMentionedProduct.name}" class="mm-inline-btn mm-inline-btn-primary">+ In winkelmand</button>`
+                `De <b>${lastMentionedProduct.name}</b> kost <b>${lastMentionedProduct.priceText}</b>` +
+                `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${lastMentionedProduct.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
             );
         }
 
@@ -3160,8 +3177,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 return (
                     `<b>${singleProd.name}</b> (${singleProd.category})<br>` +
                     `Prijs: <b>${singleProd.priceText}</b><br>` +
-                    `${singleProd.desc}${kerstbalOneNote}<br>` +
-                    `<button type="button" data-mm-action="add-cart" data-prod="${singleProd.name}" class="mm-inline-btn mm-inline-btn-primary">+ In winkelmand</button>`
+                    `${singleProd.desc}${kerstbalOneNote}` +
+                    `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${singleProd.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
                 );
             }
 
@@ -3304,8 +3321,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (cleanQ.includes("winkelmand") || cleanQ.includes("mandje")) {
             return (
                 "Winkelmand:<br>" +
-                "In de winkelmand op de pagina kunt u producten toevoegen, aantallen aanpassen, artikelen verwijderen of uw bestelling afronden.<br>" +
-                `<button type="button" data-mm-action="open-cart" class="mm-inline-btn mm-inline-btn-primary">Open winkelmand</button>`
+                "In de winkelmand op de pagina kunt u producten toevoegen, aantallen aanpassen, artikelen verwijderen of uw bestelling afronden." +
+                `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="open-cart" class="mm-ai-action-btn">Open winkelmand</button></div>`
             );
         }
 
@@ -3426,7 +3443,7 @@ document.addEventListener("DOMContentLoaded", () => {
             lastMentionedProduct = p;
             return (
                 `<b>${p.name}</b> (${p.priceText})<br>` +
-                `<img src="${p.image}" alt="${p.name}" class="mm-chat-img" />`
+                `<img src="${p.image}" alt="${p.name}" style="max-width:100%;border-radius:10px;margin-top:6px;" />`
             );
         }
 
@@ -3552,8 +3569,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 `<b>${top.name}</b> (${top.category})<br>` +
                 `Prijs: <b>${top.priceText}</b><br>` +
                 `${top.desc}${kerstbalInfo}<br>` +
-                `Keuze uit 9 kleuren.<br>` +
-                `<button type="button" data-mm-action="add-cart" data-prod="${top.name}" class="mm-inline-btn mm-inline-btn-primary">+ In winkelmand</button>`
+                `Keuze uit 9 kleuren.` +
+                `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${top.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
             );
         }
 
