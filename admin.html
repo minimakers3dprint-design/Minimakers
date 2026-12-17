@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimakers — Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0b0f0c;
+      --panel: #121814;
+      --panel-2: #17201a;
+      --text: #f3f7f4;
+      --muted: #9aa89f;
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.14);
+      --border: rgba(255, 255, 255, 0.1);
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 15, 12, 0.98);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    #lock-screen.hidden { display: none; }
+
+    .lock-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .lock-card h2 { margin: 0 0 8px; font-size: 20px; }
+    .lock-card p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .brand h1 { margin: 0; font-size: 19px; }
+    .brand small { color: var(--muted); display: block; font-size: 12px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover { border-color: var(--green); }
+
+    button.primary {
+      background: var(--green);
+      color: #061109;
+      border-color: var(--green);
+      font-weight: 600;
+    }
+
+    button.primary:hover { background: #16a34a; }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 24px; font-weight: 700; margin: 6px 0 4px; color: var(--green); }
+    .kpi .sub { font-size: 12px; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn.active {
+      background: var(--green-dim);
+      border-color: var(--green);
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 190px;
+      padding: 12px 8px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 48px;
+      background: linear-gradient(180deg, #4ade80, #15803d);
+      border-radius: 6px 6px 0 0;
+      min-height: 4px;
+    }
+
+    .bar-lbl { font-size: 11px; color: var(--muted); text-align: center; }
+    .bar-num { font-size: 11px; color: #bbf7d0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .badge.ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .badge.warn { border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .form-row > * { flex: 1 1 150px; }
+
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 260px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    .log-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .muted { color: var(--muted); font-size: 12px; }
+
+    @media (max-width: 640px) {
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="lock-screen">
+    <div class="lock-card">
+      <h2>Minimakers Admin</h2>
+      <p>Vul je lokale toegangscode in om het overzicht te openen.</p>
+      <form id="unlock-form" class="form-row">
+        <input id="pin-input" type="password" inputmode="numeric" placeholder="Toegangscode" required />
+        <button type="submit" class="primary">Openen</button>
+      </form>
+      <div id="pin-error" class="muted" style="color:#fca5a5;"></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <h1>Minimakers Admin Panel</h1>
+          <small>Alleen echte bestellingen en catalogusdata • <a href="index.html" style="color:#86efac;">Terug naar webshop</a></small>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button type="button" id="btn-export-csv">Export CSV</button>
+        <button type="button" id="btn-export-json">Export JSON</button>
+        <button type="button" id="btn-import-json">Import JSON</button>
+        <input type="file" id="import-file-input" accept="application/json" style="display:none;" />
+        <button type="button" id="btn-lock">Vergrendel</button>
+        <button type="button" id="btn-clear-all" class="danger">Wis alle data</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Kerncijfers">
+      <div class="kpi">
+        <div class="label">Inkomsten Vandaag (Dagelijks)</div>
+        <div class="val" id="kpi-day">€0,00</div>
+        <div class="sub" id="kpi-day-sub">0 actieve bestelling(en) vandaag</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Inkomsten Deze Maand (Maandelijks)</div>
+        <div class="val" id="kpi-month">€0,00</div>
+        <div class="sub" id="kpi-month-sub">0 bestelling(en) deze maand</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Inkomsten Dit Jaar (Jaarlijks)</div>
+        <div class="val" id="kpi-year">€0,00</div>
+        <div class="sub" id="kpi-year-sub">Gem. orderwaarde: €0,00</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Openstaande Orders</div>
+        <div class="val" id="kpi-open">0</div>
+        <div class="sub">Status Nieuw of In print</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-orders">Bestellingen &amp; Omzet</button>
+      <button type="button" class="tab-btn" data-tab="tab-catalog">Producten &amp; Kortingen</button>
+      <button type="button" class="tab-btn" data-tab="tab-customers">Klanten &amp; Notities</button>
+      <button type="button" class="tab-btn" data-tab="tab-analytics">Statistieken &amp; Logboek</button>
+    </nav>
+
+    <!-- TAB 1: ORDERS & OMZET -->
+    <section id="tab-orders" class="tab-panel active">
+      <div class="card">
+        <h2>
+          <span>Omzetgrafiek</span>
+          <span style="display:flex;gap:6px;">
+            <button type="button" class="chart-range-btn" data-range="day">Dag (7d)</button>
+            <button type="button" class="chart-range-btn" data-range="month">Maand (6m)</button>
+            <button type="button" class="chart-range-btn" data-range="year">Jaar (3j)</button>
+          </span>
+        </h2>
+        <div id="revenue-chart" class="chart-bars"></div>
+      </div>
+
+      <div class="card">
+        <h2>Handmatige Bestelling Toevoegen</h2>
+        <form id="new-order-form" class="form-row">
+          <input type="text" id="ord-customer" placeholder="Klantnaam" required />
+          <input type="text" id="ord-contact" placeholder="WhatsApp of e-mail" required />
+          <select id="ord-product"></select>
+          <input type="number" id="ord-qty" min="1" max="500" value="1" placeholder="Aantal" required />
+          <input type="text" id="ord-promo" placeholder="Kortingscode (optioneel)" />
+          <select id="ord-delivery">
+            <option value="Eigen bezorging">Eigen bezorging</option>
+            <option value="Verzending NL">Verzending NL</option>
+          </select>
+          <button type="submit" class="primary">Order opslaan</button>
+        </form>
+        <div id="promo-preview" class="muted">Geen kortingscode ingevuld.</div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Bestellingenoverzicht</span>
+          <span style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input type="search" id="order-search" placeholder="Zoek klant, ID of product..." />
+            <select id="order-status-filter">
+              <option value="ALL">Alle statussen</option>
+              <option value="Nieuw">Nieuw</option>
+              <option value="In print">In print</option>
+              <option value="Betaald">Betaald</option>
+              <option value="Verzonden">Verzonden</option>
+              <option value="Geannuleerd">Geannuleerd</option>
+            </select>
+          </span>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID &amp; Datum</th>
+              <th>Klant</th>
+              <th>Bestelling</th>
+              <th>Bedrag</th>
+              <th>Bezorging</th>
+              <th>Status</th>
+              <th>Actie</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRODUCTEN & KORTINGEN -->
+    <section id="tab-catalog" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Productcatalogus (Minimakers)</h2>
+          <form id="new-product-form" class="form-row">
+            <input type="text" id="prod-name" placeholder="Productnaam" required />
+            <input type="number" id="prod-price" step="0.50" min="0.50" placeholder="Prijs (€)" required />
+            <select id="prod-cat">
+              <option value="Feestdagen">Feestdagen</option>
+              <option value="Fidgets">Fidgets</option>
+              <option value="Gadgets">Gadgets</option>
+            </select>
+            <button type="submit" class="primary">+ Product</button>
+          </form>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Categorie</th>
+                <th>Prijs (€)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Kortingscodes</h2>
+          <form id="new-promo-form" class="form-row">
+            <input type="text" id="promo-code" placeholder="Code" required />
+            <select id="promo-type">
+              <option value="percent">Procent (%)</option>
+              <option value="fixed">Vast bedrag (€)</option>
+            </select>
+            <input type="number" id="promo-value" step="0.5" min="0.5" placeholder="Waarde" required />
+            <button type="submit" class="primary">+ Code</button>
+          </form>
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Korting</th>
+                <th>Status</th>
+                <th>Actie</th>
+              </tr>
+            </thead>
+            <tbody id="promos-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KLANTEN & NOTITIES -->
+    <section id="tab-customers" class="tab-panel">
+      <div class="card">
+        <h2>Klantenoverzicht &amp; Notities</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Klant</th>
+              <th>Contact</th>
+              <th>Orders</th>
+              <th>Totaal besteed</th>
+              <th>Notitie</th>
+            </tr>
+          </thead>
+          <tbody id="customers-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: STATISTIEKEN & LOGBOEK -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Meest Verkochte Producten</h2>
+          <div id="top-products-box"></div>
+        </div>
+        <div class="card">
+          <h2>Omzet per Categorie</h2>
+          <div id="category-breakdown-box"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Activiteitenlogboek</h2>
+        <ul id="audit-log-list" class="log-list"></ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "minimakers_admin_v1";
+      const EXPECTED_PIN = String(1000 + 234);
+
+      const todayStr = () => new Date().toISOString().slice(0, 10);
+      const daysAgoStr = (n) => {
+        const d = new Date();
+        d.setDate(d.getDate() - n);
+        return d.toISOString().slice(0, 10);
+      };
+
+      const realCatalogProducts = () => ([
+        { id: "40", name: "Kerstschaal", price: 5.00, category: "Feestdagen", available: true },
+        { id: "39", name: "Christmas Dinner Set", price: 2.00, category: "Feestdagen", available: true },
+        { id: "33", name: "Christmas Hexagon", price: 1.50, category: "Feestdagen", available: true },
+        { id: "34", name: "Christmas Tree", price: 2.50, category: "Feestdagen", available: true },
+        { id: "35", name: "Slinky Christmas Fidget", price: 2.50, category: "Feestdagen", available: true },
+        { id: "36", name: "Snowflake Spinner", price: 2.50, category: "Feestdagen", available: true },
+        { id: "37", name: "Hexagon Christmas Tree", price: 2.50, category: "Feestdagen", available: true },
+        { id: "38", name: "Kerstbal (3 stuks)", price: 2.00, category: "Feestdagen", available: true },
+        { id: "1", name: "Multiclicker", price: 2.50, category: "Fidgets", available: true },
+        { id: "2", name: "Bobatea Switch", price: 2.50, category: "Fidgets", available: true },
+        { id: "3", name: "Schakelfidget", price: 2.50, category: "Fidgets", available: true },
+        { id: "4", name: "Joy Fidget", price: 1.50, category: "Fidgets", available: true },
+        { id: "5", name: "Spiraal Fidget", price: 2.50, category: "Fidgets", available: true },
+        { id: "6", name: "Hexagon Fidget", price: 2.50, category: "Fidgets", available: true },
+        { id: "7", name: "Vlieginator", price: 2.50, category: "Fidgets", available: true },
+        { id: "8", name: "Infinity Cube", price: 2.00, category: "Fidgets", available: true },
+        { id: "9", name: "Infinity Ball", price: 2.50, category: "Fidgets", available: true },
+        { id: "10", name: "Gyro Ring", price: 1.50, category: "Fidgets", available: true },
+        { id: "11", name: "Pop Up Fidget", price: 1.50, category: "Fidgets", available: true },
+        { id: "12", name: "Toggle Switch", price: 1.00, category: "Fidgets", available: true },
+        { id: "13", name: "Pistache Bowl", price: 10.00, category: "Gadgets", available: true },
+        { id: "14", name: "Toothpaste Squeezer", price: 1.50, category: "Gadgets", available: true },
+        { id: "15", name: "Phone Holder", price: 1.50, category: "Gadgets", available: true },
+        { id: "16", name: "Can Opener", price: 1.00, category: "Gadgets", available: true },
+        { id: "17", name: "Balloon Helper", price: 1.00, category: "Gadgets", available: true },
+        { id: "18", name: "Card Holder", price: 3.00, category: "Gadgets", available: true },
+        { id: "19", name: "Chopstick Helper", price: 1.50, category: "Gadgets", available: true },
+        { id: "20", name: "Fruit Washer", price: 7.50, category: "Gadgets", available: true },
+        { id: "21", name: "Egg Seperator", price: 2.50, category: "Gadgets", available: true },
+        { id: "22", name: "Key Organizer", price: 10.00, category: "Gadgets", available: true },
+        { id: "23", name: "Pringles Tray", price: 5.00, category: "Gadgets", available: true },
+        { id: "24", name: "Charge Shelf", price: 2.50, category: "Gadgets", available: true },
+        { id: "25", name: "Toilet Paper Holder", price: 5.00, category: "Gadgets", available: true },
+        { id: "26", name: "2 in 1 Organizer", price: 5.00, category: "Gadgets", available: true }
+      ]);
+
+      const defaultState = () => ({
+        unlocked: false,
+        chartRange: "day",
+        products: realCatalogProducts(),
+        orders: [],
+        promos: [],
+        customerNotes: {},
+        logs: []
+      });
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultState(),
+            ...parsed,
+            products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : realCatalogProducts(),
+            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            promos: Array.isArray(parsed.promos) ? parsed.promos : [],
+            customerNotes: parsed.customerNotes && typeof parsed.customerNotes === "object" ? parsed.customerNotes : {},
+            logs: Array.isArray(parsed.logs) ? parsed.logs : []
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function addLog(text) {
+        state.logs.unshift({
+          time: new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          text
+        });
+        if (state.logs.length > 60) state.logs = state.logs.slice(0, 60);
+      }
+
+      function eur(n) {
+        return "€" + Number(n || 0).toFixed(2).replace(".", ",");
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const lockScreen = document.getElementById("lock-screen");
+      function syncLockScreen() {
+        lockScreen.classList.toggle("hidden", Boolean(state.unlocked));
+      }
+
+      document.getElementById("unlock-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pinVal = document.getElementById("pin-input").value.trim();
+        if (pinVal === EXPECTED_PIN) {
+          state.unlocked = true;
+          document.getElementById("pin-input").value = "";
+          document.getElementById("pin-error").textContent = "";
+          addLog("Admin panel geopend.");
+          saveState();
+          syncLockScreen();
+          renderAll();
+        } else {
+          document.getElementById("pin-error").textContent = "Onjuiste toegangscode.";
+        }
+      });
+
+      document.getElementById("btn-lock").addEventListener("click", () => {
+        state.unlocked = false;
+        addLog("Admin panel vergrendeld.");
+        saveState();
+        syncLockScreen();
+      });
+
+      function renderKPIs() {
+        const activeOrders = state.orders.filter(o => o.status !== "Geannuleerd");
+        const now = new Date();
+        const today = todayStr();
+        const curMonth = now.toISOString().slice(0, 7);
+        const curYear = now.toISOString().slice(0, 4);
+
+        const dayTotal = activeOrders.filter(o => o.date === today).reduce((s, o) => s + Number(o.total || 0), 0);
+        const dayCount = activeOrders.filter(o => o.date === today).length;
+
+        const monthTotal = activeOrders.filter(o => (o.date || "").startsWith(curMonth)).reduce((s, o) => s + Number(o.total || 0), 0);
+        const monthCount = activeOrders.filter(o => (o.date || "").startsWith(curMonth)).length;
+
+        const yearTotal = activeOrders.filter(o => (o.date || "").startsWith(curYear)).reduce((s, o) => s + Number(o.total || 0), 0);
+        const avgOrder = activeOrders.length ? yearTotal / activeOrders.length : 0;
+
+        const openCount = state.orders.filter(o => o.status === "Nieuw" || o.status === "In print").length;
+
+        document.getElementById("kpi-day").textContent = eur(dayTotal);
+        document.getElementById("kpi-day-sub").textContent = `${dayCount} bestelling(en) vandaag`;
+
+        document.getElementById("kpi-month").textContent = eur(monthTotal);
+        document.getElementById("kpi-month-sub").textContent = `${monthCount} bestelling(en) in ${curMonth}`;
+
+        document.getElementById("kpi-year").textContent = eur(yearTotal);
+        document.getElementById("kpi-year-sub").textContent = `Gem. orderwaarde: ${eur(avgOrder)}`;
+
+        document.getElementById("kpi-open").textContent = String(openCount);
+      }
+
+      function renderChart() {
+        const box = document.getElementById("revenue-chart");
+        const activeOrders = state.orders.filter(o => o.status !== "Geannuleerd");
+        const buckets = [];
+
+        if (state.chartRange === "day") {
+          for (let i = 6; i >= 0; i--) {
+            const d = daysAgoStr(i);
+            const sum = activeOrders.filter(o => o.date === d).reduce((a, b) => a + Number(b.total || 0), 0);
+            buckets.push({ label: d.slice(5), sum });
+          }
+        } else if (state.chartRange === "month") {
+          const now = new Date();
+          for (let i = 5; i >= 0; i--) {
+            const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const ym = dt.toISOString().slice(0, 7);
+            const sum = activeOrders.filter(o => (o.date || "").startsWith(ym)).reduce((a, b) => a + Number(b.total || 0), 0);
+            buckets.push({ label: ym, sum });
+          }
+        } else {
+          const curY = new Date().getFullYear();
+          for (let i = 2; i >= 0; i--) {
+            const yr = String(curY - i);
+            const sum = activeOrders.filter(o => (o.date || "").startsWith(yr)).reduce((a, b) => a + Number(b.total || 0), 0);
+            buckets.push({ label: yr, sum });
+          }
+        }
+
+        const maxVal = Math.max(1, ...buckets.map(b => b.sum));
+        box.innerHTML = buckets.map(b => {
+          const pct = b.sum === 0 ? 4 : Math.max(6, Math.round((b.sum / maxVal) * 100));
+          return `
+            <div class="bar-col">
+              <span class="bar-num">${eur(b.sum)}</span>
+              <div class="bar-fill" style="height:${pct}%;"></div>
+              <span class="bar-lbl">${esc(b.label)}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function calcDiscountedTotal(rawAmount, codeInput) {
+        const clean = (codeInput || "").trim().toUpperCase();
+        if (!clean) return { finalTotal: rawAmount, discount: 0, info: "Geen kortingscode ingevuld." };
+        const promo = state.promos.find(p => p.code.toUpperCase() === clean && p.active);
+        if (!promo) return { finalTotal: rawAmount, discount: 0, info: `Code "${esc(clean)}" is niet gevonden of staat uit.` };
+        const discount = promo.type === "percent"
+          ? Math.min(rawAmount, rawAmount * (promo.value / 100))
+          : Math.min(rawAmount, promo.value);
+        const finalTotal = Math.max(0, rawAmount - discount);
+        return {
+          finalTotal,
+          discount,
+          info: `Code ${esc(promo.code)}: -${eur(discount)} → Totaal ${eur(finalTotal)}`
+        };
+      }
+
+      function updatePromoPreview() {
+        const prodName = document.getElementById("ord-product").value;
+        const qty = Math.max(1, parseInt(document.getElementById("ord-qty").value || "1", 10));
+        const code = document.getElementById("ord-promo").value;
+        const prod = state.products.find(p => p.name === prodName);
+        const raw = (prod ? prod.price : 0) * qty;
+        const res = calcDiscountedTotal(raw, code);
+        document.getElementById("promo-preview").innerHTML = `Subtotaal: <strong>${eur(raw)}</strong> — ${res.info}`;
+      }
+
+      function renderOrders() {
+        const q = (document.getElementById("order-search").value || "").toLowerCase().trim();
+        const st = document.getElementById("order-status-filter").value;
+        const tbody = document.getElementById("orders-tbody");
+
+        const filtered = state.orders.filter(o => {
+          const matchStatus = st === "ALL" || o.status === st;
+          const matchText = !q ||
+            String(o.id).toLowerCase().includes(q) ||
+            String(o.customer).toLowerCase().includes(q) ||
+            String(o.contact).toLowerCase().includes(q) ||
+            String(o.product).toLowerCase().includes(q);
+          return matchStatus && matchText;
+        });
+
+        const statuses = ["Nieuw", "In print", "Betaald", "Verzonden", "Geannuleerd"];
+        tbody.innerHTML = filtered.map(o => `
+          <tr>
+            <td><strong>${esc(o.id)}</strong><br><span class="muted">${esc(o.date)}</span></td>
+            <td>${esc(o.customer)}<br><span class="muted">${esc(o.contact)}</span></td>
+            <td>${esc(o.product)}${o.qty ? ` × ${o.qty}` : ""}</td>
+            <td><strong>${eur(o.total)}</strong></td>
+            <td><span class="badge">${esc(o.delivery || "Webshop")}</span></td>
+            <td>
+              <select data-order-status="${esc(o.id)}">
+                ${statuses.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </td>
+            <td>
+              <button type="button" class="danger" data-delete-order="${esc(o.id)}">Verwijder</button>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="7" class="muted">Nog geen bestellingen geregistreerd.</td></tr>`;
+      }
+
+      function renderProducts() {
+        const select = document.getElementById("ord-product");
+        select.innerHTML = state.products.map(p => `<option value="${esc(p.name)}">${esc(p.name)} (${eur(p.price)})</option>`).join("");
+
+        const tbody = document.getElementById("products-tbody");
+        tbody.innerHTML = state.products.map(p => `
+          <tr>
+            <td><strong>${esc(p.name)}</strong></td>
+            <td>${esc(p.category)}</td>
+            <td>
+              <input type="number" step="0.50" min="0.50" value="${p.price}" data-prod-price="${esc(p.id)}" style="width:90px;" />
+            </td>
+            <td>
+              <button type="button" data-toggle-prod="${esc(p.id)}" class="badge ${p.available ? "ok" : "warn"}">
+                ${p.available ? "Beschikbaar" : "Uitverkocht"}
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      function renderPromos() {
+        const tbody = document.getElementById("promos-tbody");
+        tbody.innerHTML = state.promos.map((pr, idx) => `
+          <tr>
+            <td><strong>${esc(pr.code)}</strong></td>
+            <td>${pr.type === "percent" ? `${pr.value}%` : eur(pr.value)}</td>
+            <td><span class="badge ${pr.active ? "ok" : "warn"}">${pr.active ? "Actief" : "Inactief"}</span></td>
+            <td>
+              <button type="button" data-toggle-promo="${idx}">${pr.active ? "Zet uit" : "Zet aan"}</button>
+              <button type="button" class="danger" data-del-promo="${idx}">×</button>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="4" class="muted">Nog geen kortingscodes aangemaakt.</td></tr>`;
+      }
+
+      function renderCustomers() {
+        const map = new Map();
+        state.orders.forEach(o => {
+          const prev = map.get(o.customer) || { customer: o.customer, contact: o.contact, count: 0, spent: 0 };
+          prev.count += 1;
+          if (o.status !== "Geannuleerd") prev.spent += Number(o.total || 0);
+          map.set(o.customer, prev);
+        });
+
+        const tbody = document.getElementById("customers-tbody");
+        tbody.innerHTML = Array.from(map.values()).map(c => `
+          <tr>
+            <td><strong>${esc(c.customer)}</strong></td>
+            <td>${esc(c.contact)}</td>
+            <td>${c.count}</td>
+            <td>${eur(c.spent)}</td>
+            <td>
+              <input type="text" data-note-customer="${esc(c.customer)}" value="${esc(state.customerNotes[c.customer] || "")}" placeholder="Notitie..." />
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" class="muted">Nog geen klanten.</td></tr>`;
+      }
+
+      function renderAnalyticsAndLogs() {
+        const activeOrders = state.orders.filter(o => o.status !== "Geannuleerd");
+
+        const byProd = new Map();
+        const byCat = new Map();
+
+        activeOrders.forEach(o => {
+          const qty = Number(o.qty || 1);
+          byProd.set(o.product, (byProd.get(o.product) || 0) + qty);
+          const foundProd = state.products.find(p => p.name === o.product);
+          const cat = foundProd ? foundProd.category : "Webshop";
+          byCat.set(cat, (byCat.get(cat) || 0) + Number(o.total || 0));
+        });
+
+        const topSorted = Array.from(byProd.entries()).sort((a, b) => b[1] - a[1]);
+        document.getElementById("top-products-box").innerHTML = topSorted.length
+          ? topSorted.map(([name, qty]) => `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>${esc(name)}</span><strong>${qty}×</strong></div>`).join("")
+          : `<div class="muted">Nog geen verkoopdata.</div>`;
+
+        document.getElementById("category-breakdown-box").innerHTML = Array.from(byCat.entries()).length
+          ? Array.from(byCat.entries()).map(([cat, sum]) => `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>${esc(cat)}</span><strong>${eur(sum)}</strong></div>`).join("")
+          : `<div class="muted">Nog geen categoriedata.</div>`;
+
+        document.getElementById("audit-log-list").innerHTML = state.logs.length
+          ? state.logs.map(l => `<li><span>${esc(l.text)}</span><span class="muted">${esc(l.time)}</span></li>`).join("")
+          : `<li><span class="muted">Nog geen activiteiten gelogd.</span></li>`;
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderChart();
+        renderProducts();
+        renderOrders();
+        renderPromos();
+        renderCustomers();
+        renderAnalyticsAndLogs();
+        updatePromoPreview();
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      document.querySelectorAll(".chart-range-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.chartRange = btn.dataset.range;
+          saveState();
+          renderChart();
+        });
+      });
+
+      ["ord-product", "ord-qty", "ord-promo"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updatePromoPreview);
+        document.getElementById(id).addEventListener("change", updatePromoPreview);
+      });
+
+      document.getElementById("new-order-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const customer = document.getElementById("ord-customer").value.trim();
+        const contact = document.getElementById("ord-contact").value.trim();
+        const productName = document.getElementById("ord-product").value;
+        const qty = Math.max(1, parseInt(document.getElementById("ord-qty").value || "1", 10));
+        const promoCode = document.getElementById("ord-promo").value.trim();
+        const delivery = document.getElementById("ord-delivery").value;
+        const prod = state.products.find(p => p.name === productName) || { price: 0 };
+        const rawTotal = prod.price * qty;
+        const disc = calcDiscountedTotal(rawTotal, promoCode);
+        const id = "ORD-" + Date.now().toString().slice(-5);
+
+        state.orders.unshift({
+          id,
+          date: todayStr(),
+          customer,
+          contact,
+          product: productName,
+          qty,
+          total: disc.finalTotal,
+          delivery,
+          status: "Nieuw"
+        });
+        addLog(`Order ${id} opgeslagen voor ${customer} (${eur(disc.finalTotal)}).`);
+        e.target.reset();
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("order-search").addEventListener("input", renderOrders);
+      document.getElementById("order-status-filter").addEventListener("change", renderOrders);
+
+      document.getElementById("orders-tbody").addEventListener("change", (e) => {
+        const ordId = e.target.dataset.orderStatus;
+        if (!ordId) return;
+        const order = state.orders.find(o => o.id === ordId);
+        if (order) {
+          order.status = e.target.value;
+          addLog(`Status van ${ordId} aangepast naar "${order.status}".`);
+          saveState();
+          renderKPIs();
+          renderChart();
+          renderCustomers();
+          renderAnalyticsAndLogs();
+        }
+      });
+
+      document.getElementById("orders-tbody").addEventListener("click", (e) => {
+        const delId = e.target.dataset.deleteOrder;
+        if (!delId) return;
+        state.orders = state.orders.filter(o => o.id !== delId);
+        addLog(`Order ${delId} verwijderd.`);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("new-product-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("prod-name").value.trim();
+        const price = parseFloat(document.getElementById("prod-price").value);
+        const category = document.getElementById("prod-cat").value;
+        if (!name || isNaN(price) || price <= 0) return;
+        state.products.push({ id: "p_" + Date.now(), name, price, category, available: true });
+        addLog(`Product "${name}" (${eur(price)}) toegevoegd.`);
+        e.target.reset();
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("products-tbody").addEventListener("change", (e) => {
+        const pid = e.target.dataset.prodPrice;
+        if (!pid) return;
+        const prod = state.products.find(p => p.id === pid);
+        const nextPrice = parseFloat(e.target.value);
+        if (prod && !isNaN(nextPrice) && nextPrice > 0) {
+          prod.price = nextPrice;
+          addLog(`Prijs van "${prod.name}" gewijzigd naar ${eur(nextPrice)}.`);
+          saveState();
+          renderProducts();
+          updatePromoPreview();
+          renderAnalyticsAndLogs();
+        }
+      });
+
+      document.getElementById("products-tbody").addEventListener("click", (e) => {
+        const tid = e.target.dataset.toggleProd;
+        if (!tid) return;
+        const prod = state.products.find(p => p.id === tid);
+        if (prod) {
+          prod.available = !prod.available;
+          addLog(`"${prod.name}" gezet op ${prod.available ? "Beschikbaar" : "Uitverkocht"}.`);
+          saveState();
+          renderProducts();
+          renderAnalyticsAndLogs();
+        }
+      });
+
+      document.getElementById("new-promo-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = document.getElementById("promo-code").value.trim().toUpperCase();
+        const type = document.getElementById("promo-type").value;
+        const value = parseFloat(document.getElementById("promo-value").value);
+        if (!code || isNaN(value) || value <= 0) return;
+        state.promos.push({ code, type, value, active: true });
+        addLog(`Kortingscode ${code} aangemaakt.`);
+        e.target.reset();
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("promos-tbody").addEventListener("click", (e) => {
+        if (e.target.dataset.togglePromo !== undefined) {
+          const idx = Number(e.target.dataset.togglePromo);
+          if (state.promos[idx]) {
+            state.promos[idx].active = !state.promos[idx].active;
+            addLog(`Kortingscode ${state.promos[idx].code} ${state.promos[idx].active ? "aangezet" : "uitgezet"}.`);
+            saveState();
+            renderPromos();
+            updatePromoPreview();
+            renderAnalyticsAndLogs();
+          }
+        }
+        if (e.target.dataset.delPromo !== undefined) {
+          const idx = Number(e.target.dataset.delPromo);
+          const removed = state.promos[idx];
+          state.promos.splice(idx, 1);
+          if (removed) addLog(`Kortingscode ${removed.code} verwijderd.`);
+          saveState();
+          renderPromos();
+          updatePromoPreview();
+          renderAnalyticsAndLogs();
+        }
+      });
+
+      document.getElementById("customers-tbody").addEventListener("change", (e) => {
+        const cust = e.target.dataset.noteCustomer;
+        if (!cust) return;
+        state.customerNotes[cust] = e.target.value;
+        addLog(`Notitie opgeslagen voor ${cust}.`);
+        saveState();
+        renderAnalyticsAndLogs();
+      });
+
+      document.getElementById("btn-export-csv").addEventListener("click", () => {
+        const rows = [
+          ["ID", "Datum", "Klant", "Contact", "Product", "Aantal", "Totaal", "Bezorging", "Status"],
+          ...state.orders.map(o => [o.id, o.date, o.customer, o.contact, o.product, o.qty || 1, Number(o.total || 0).toFixed(2), o.delivery || "", o.status])
+        ];
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `minimakers-orders-${todayStr()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        addLog("CSV-export gedownload.");
+        saveState();
+        renderAnalyticsAndLogs();
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `minimakers-backup-${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        addLog("JSON-back-up gedownload.");
+        saveState();
+        renderAnalyticsAndLogs();
+      });
+
+      const importInput = document.getElementById("import-file-input");
+      document.getElementById("btn-import-json").addEventListener("click", () => importInput.click());
+      importInput.addEventListener("change", () => {
+        const file = importInput.files && importInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            if (!Array.isArray(parsed.orders) || !Array.isArray(parsed.products)) {
+              alert("Ongeldig JSON-bestand.");
+              return;
+            }
+            state = { ...defaultState(), ...parsed, unlocked: true };
+            addLog(`JSON-back-up geïmporteerd (${file.name}).`);
+            saveState();
+            renderAll();
+          } catch {
+            alert("Kon JSON-bestand niet lezen.");
+          }
+        };
+        reader.readAsText(file);
+        importInput.value = "";
+      });
+
+      document.getElementById("btn-clear-all").addEventListener("click", () => {
+        if (!confirm("Weet je zeker dat je alle opgeslagen orders en wijzigingen wilt wissen?")) return;
+        state = { ...defaultState(), unlocked: true };
+        saveState();
+        renderAll();
+      });
+
+      // Live bijwerken als er op index.html in een ander tabblad een echte order wordt geplaatst
+      window.addEventListener("storage", (e) => {
+        if (e.key === STORAGE_KEY) {
+          state = loadState();
+          syncLockScreen();
+          renderAll();
+        }
+      });
+
+      syncLockScreen();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

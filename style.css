@@ -1219,6 +1219,8 @@ body.cart-open {
 
 /* Footer */
 .site-footer {
+    position: relative;
+    z-index: 20;
     background: var(--bg-dark);
     color: #94a3b8;
     text-align: center;
@@ -1232,10 +1234,37 @@ body.cart-open {
     text-decoration: none;
 }
 
+.footer-bottom-bar {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
 .copyright {
-    margin-top: 8px;
+    margin-top: 0;
     font-size: 0.8rem;
     opacity: 0.6;
+}
+
+.admin-footer-link {
+    position: relative;
+    z-index: 25;
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    color: rgba(148, 163, 184, 0.45) !important;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.admin-footer-link:hover {
+    color: var(--primary) !important;
+    background: rgba(255, 255, 255, 0.06);
 }
 
 /* Categorie Kopteksten Over Volledige Breedte */

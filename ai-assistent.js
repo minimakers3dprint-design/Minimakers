@@ -1,9 +1,18 @@
-// Minimakers Slimme AI Assistent v35 (100% Lokaal, Gezellig, Slim, Gratis & Mobiel-Vriendelijk)
+// Minimakers Slimme AI Assistent v36 (100% Lokaal, Gezellig, Slim, Gratis & Mobiel-Vriendelijk)
 document.addEventListener("DOMContentLoaded", () => {
     const whatsappChannelUrl = "https://whatsapp.com/channel/0029VbBbe716rsQy2q04rj1b";
     const youtubeChannelHandle = "@minimakers3d123";
     const youtubeChannelUrl = "https://www.youtube.com/@minimakers3d123";
     const memoryStorageKey = "minimakers_ai_memory_v1";
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
 
     // 1. Productdatabase gebaseerd op index.html (34 producten)
     const products = [
@@ -393,7 +402,7 @@ document.addEventListener("DOMContentLoaded", () => {
             `🎲 <b>Verrassingstip:</b> <b>${chosen.name}</b> (${chosen.priceText}) — <i>${chosen.category}</i><br>` +
             `${chosen.desc}<br>` +
             `<span style="font-size:12px;">${pickRandom(tips)}</span>` +
-            `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${chosen.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
+            `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${escapeHtml(chosen.name)}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
         );
     }
 
@@ -429,7 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
         lastMentionedProduct = picked[0];
         const itemsHtml = picked.map(p =>
             `• <b>${p.name}</b> (${p.priceText}) ` +
-            `<button type="button" data-mm-action="add-cart" data-prod="${p.name}" class="mm-ai-action-btn">+ ${p.name}</button>`
+            `<button type="button" data-mm-action="add-cart" data-prod="${escapeHtml(p.name)}" class="mm-ai-action-btn">+ ${escapeHtml(p.name)}</button>`
         ).join("<br>");
 
         return (
@@ -476,14 +485,15 @@ document.addEventListener("DOMContentLoaded", () => {
             `Dit raad ik u aan${headerLabel}:<br>` +
             top.map(p =>
                 `• <b>${p.name}</b> (${p.priceText}) – ${p.desc} ` +
-                `<button type="button" data-mm-action="add-cart" data-prod="${p.name}" class="mm-ai-action-btn">+ In winkelmand</button>`
+                `<button type="button" data-mm-action="add-cart" data-prod="${escapeHtml(p.name)}" class="mm-ai-action-btn">+ In winkelmand</button>`
             ).join("<br>")
         );
     }
 
     function getSmallTalkReply(cleanQ, words) {
-        const who = userMemory.name ? ` <b>${userMemory.name}</b>` : "";
-        const whoComma = userMemory.name ? `, <b>${userMemory.name}</b>` : "";
+        const safeName = userMemory.name ? escapeHtml(userMemory.name) : "";
+        const who = safeName ? ` <b>${safeName}</b>` : "";
+        const whoComma = safeName ? `, <b>${safeName}</b>` : "";
         const shopBridge = pickRandom([
             "Kan ik ondertussen nog ergens mee helpen op de webshop?",
             "Bent u nog op zoek naar iets leuks of handigs in de shop?",
@@ -820,7 +830,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderAdvisorButtons(options) {
         return `<div class="mm-ai-msg-actions">` +
             options.map(opt =>
-                `<button type="button" data-mm-action="advisor-answer" data-val="${opt.value}" class="mm-ai-action-btn mm-ai-action-btn--secondary">${opt.label}</button>`
+                `<button type="button" data-mm-action="advisor-answer" data-val="${escapeHtml(opt.value)}" class="mm-ai-action-btn mm-ai-action-btn--secondary">${escapeHtml(opt.label)}</button>`
             ).join("") +
             `</div>`;
     }
@@ -854,7 +864,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return askAdvisorSubStyle();
         }
 
-        const who = userMemory.name ? `, ${userMemory.name}` : "";
+        const who = userMemory.name ? `, ${escapeHtml(userMemory.name)}` : "";
         return (
             `Ik help u graag om het juiste product te vinden${who}! Ik stel u even <b>3 korte vragen</b> (typ <i>"stop"</i> als u wilt stoppen).<br><br>` +
             `<b>Vraag 1 van 3:</b> Waar bent u vooral naar op zoek?` +
@@ -931,6 +941,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function computeAdvisorRecommendation() {
         const state = advisorState;
         advisorState = null;
+        if (!state) return "";
 
         let candidates = [...products];
         let reasonParts = [];
@@ -1011,18 +1022,18 @@ document.addEventListener("DOMContentLoaded", () => {
             candidates = [beforeBudget[0]];
             budgetNote = `<br><i>Binnen uw exacte budget zat geen match in deze richting, dus dit is het dichtstbijzijnde alternatief:</i>`;
         } else if (candidates.length === 0) {
-            candidates = [products.find(p => p.name === "Multiclicker"), products.find(p => p.name === "Phone Holder")];
+            candidates = [products.find(p => p.name === "Multiclicker"), products.find(p => p.name === "Phone Holder")].filter(Boolean);
         }
 
         candidates.sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
         const topPicks = candidates.slice(0, 3);
-        lastMentionedProduct = topPicks[0];
+        lastMentionedProduct = topPicks[0] || null;
 
         const cardsHtml = topPicks.map(p =>
             `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--mm-ai-border);">` +
             `<b>${p.name}</b> — <b>${p.priceText}</b> (${p.category})<br>` +
             `<span style="font-size:12px;">${p.desc}</span>` +
-            `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${p.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>` +
+            `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${escapeHtml(p.name)}" class="mm-ai-action-btn">+ In winkelmand</button></div>` +
             `</div>`
         ).join("");
 
@@ -1035,6 +1046,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function processAdvisorStep(rawInput) {
+        if (!advisorState) return startAdvisorWizard();
         const lower = rawInput.toLowerCase().trim();
 
         if (isWizardStopCommand(lower)) {
@@ -1166,7 +1178,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const trimmed = (rawText || "").trim();
         if (!trimmed) return;
         const lower = trimmed.toLowerCase();
-        if (lower.includes("vergeet mijn naam") || lower.includes("vergeet geheugen") || lower.includes("wis geheugen") || lower.includes("wat heb ik eerder gevraagd")) {
+        if (lower.includes("vergeet mijn naam") || lower.includes("vergeet geheugen") || lower.includes("wis geheugen") || lower.includes("reset geheugen")) {
             return;
         }
         userMemory.questions.push({
@@ -1281,7 +1293,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                 </div>
                 <div class="mm-ai-header-actions">
-                    <button id="mm-ai-close" type="button" class="mm-ai-icon-btn" aria-label="Sluiten">&times;</button>
+                    <button id="mm-ai-clear" type="button" class="mm-ai-icon-btn" aria-label="Wis chatvenster" title="Wis chatvenster">🗑</button>
+                    <button id="mm-ai-close" type="button" class="mm-ai-icon-btn" aria-label="Sluiten" title="Sluiten">&times;</button>
                 </div>
             </div>
             <div class="mm-ai-quick-actions">
@@ -1303,6 +1316,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const launcher = document.getElementById("mm-ai-launcher");
     const chatWindow = document.getElementById("mm-ai-window");
+    const clearBtn = document.getElementById("mm-ai-clear");
     const closeBtn = document.getElementById("mm-ai-close");
     const messagesBox = document.getElementById("mm-ai-messages");
     const form = document.getElementById("mm-ai-form");
@@ -1332,12 +1346,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const div = document.createElement("div");
         if (sender === "user") {
             div.className = "mm-ai-msg mm-ai-msg--user";
+            div.textContent = htmlText;
         } else if (sender === "system") {
             div.className = "mm-ai-msg mm-ai-msg--system";
+            div.innerHTML = htmlText;
         } else {
             div.className = "mm-ai-msg mm-ai-msg--assistant";
+            div.innerHTML = htmlText;
         }
-        div.innerHTML = htmlText;
         messagesBox.appendChild(div);
         scrollMessagesToBottom();
     }
@@ -1358,12 +1374,16 @@ document.addEventListener("DOMContentLoaded", () => {
         if (existing) existing.remove();
     }
 
-    const greetingNamePart = userMemory.name ? `Hallo <b>${userMemory.name}</b>,` : "Hallo,";
-    addMessage(
-        `${greetingNamePart} gezellig dat u er bent bij <b>Minimakers</b>!<br>` +
-        "U kunt gewoon een gezellig praatje maken, vragen stellen over onze producten, prijzen, kleuren of bezorging, een pakketje laten samenstellen of zeggen <i>\"help me kiezen\"</i> als u nog twijfelt.",
-        "bot"
-    );
+    function renderWelcomeMessage() {
+        const greetingNamePart = userMemory.name ? `Hallo <b>${escapeHtml(userMemory.name)}</b>,` : "Hallo,";
+        addMessage(
+            `${greetingNamePart} gezellig dat u er bent bij <b>Minimakers</b>!<br>` +
+            "U kunt gewoon een gezellig praatje maken, vragen stellen over onze producten, prijzen, kleuren of bezorging, een pakketje laten samenstellen of zeggen <i>\"help me kiezen\"</i> als u nog twijfelt.",
+            "bot"
+        );
+    }
+
+    renderWelcomeMessage();
 
     function openChatWindow() {
         chatWindow.classList.add("is-open");
@@ -1388,6 +1408,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+            advisorState = null;
+            pendingCartAddition = null;
+            pendingColorChange = null;
+            messagesBox.innerHTML = "";
+            renderWelcomeMessage();
+        });
+    }
+
     closeBtn.addEventListener("click", closeChatWindow);
 
     document.addEventListener("keydown", (e) => {
@@ -1398,6 +1428,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll(".mm-ai-chip").forEach(btn => {
         btn.addEventListener("click", () => {
+            openChatWindow();
             handleUserQuestion(btn.getAttribute("data-q"));
         });
     });
@@ -1561,7 +1592,7 @@ document.addEventListener("DOMContentLoaded", () => {
             : "";
 
         const buttonsHtml = colors
-            .map(c => `<button type="button" data-mm-action="pick-color" data-color="${c}" class="mm-ai-action-btn mm-ai-action-btn--secondary">${c}</button>`)
+            .map(c => `<button type="button" data-mm-action="pick-color" data-color="${escapeHtml(c)}" class="mm-ai-action-btn mm-ai-action-btn--secondary">${escapeHtml(c)}</button>`)
             .join("");
 
         return (
@@ -1676,13 +1707,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const setWord = setsCount === 1 ? "set" : "sets";
             const totalPiecesAdded = setsCount * 3;
             return (
-                `U vroeg ${qty} ${qty === 1 ? "kerstbal" : "kerstballen"}; kerstballen verkopen we alleen per set van 3 stuks voor <b>€2,00</b>, dus dat wordt <b>${setsCount} ${setWord} = ${totalPiecesAdded} stuks</b> in <b>${chosenColorText}</b> (${formatEuro(setsCount * 2.00)}, totaal voor dit item: <b>${formatEuro(linePrice)}</b>).` +
+                `U vroeg ${qty} ${qty === 1 ? "kerstbal" : "kerstballen"}; kerstballen verkopen we alleen per set van 3 stuks voor <b>€2,00</b>, dus dat wordt <b>${setsCount} ${setWord} = ${totalPiecesAdded} stuks</b> in <b>${escapeHtml(chosenColorText)}</b> (${formatEuro(setsCount * 2.00)}, totaal voor dit item: <b>${formatEuro(linePrice)}</b>).` +
                 `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="open-cart" class="mm-ai-action-btn">Bekijk winkelmand</button></div>`
             );
         }
 
         return (
-            `Ik heb <b>${qty}× ${prod.name}</b> in de kleur <b>${chosenColorText}</b> (${prod.priceText}) aan de winkelmand toegevoegd!` +
+            `Ik heb <b>${qty}× ${prod.name}</b> in de kleur <b>${escapeHtml(chosenColorText)}</b> (${prod.priceText}) aan de winkelmand toegevoegd!` +
             `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="open-cart" class="mm-ai-action-btn">Bekijk winkelmand</button></div>`
         );
     }
@@ -1699,7 +1730,7 @@ document.addEventListener("DOMContentLoaded", () => {
         saveStoredCart(cart);
         refreshCartUI();
         lastCartProduct = prod;
-        return `Ik heb de kleur van de <b>${prod.name}</b> in de winkelmand voor u aangepast naar <b>${newColorText}</b>!`;
+        return `Ik heb de kleur van de <b>${prod.name}</b> in de winkelmand voor u aangepast naar <b>${escapeHtml(newColorText)}</b>!`;
     }
 
     function resolveColorChangeTarget(explicitMatches) {
@@ -1718,7 +1749,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function applySearchOnPage(term) {
         const searchInput = document.querySelector(
-            "#search-input, #search, #searchInput, #search-input, input[type='search'], input[placeholder*='Zoek' i], input[placeholder*='3D' i]"
+            "#search-input, #search, #searchInput, input[type='search'], input[placeholder*='Zoek' i], input[placeholder*='3D' i]"
         );
         if (searchInput && !searchInput.closest("#mm-ai-window")) {
             searchInput.value = term;
@@ -2236,18 +2267,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (cleanQ.includes("wat is mijn naam") || cleanQ.includes("hoe heet ik") || cleanQ.includes("weet je mijn naam")) {
             if (userMemory.name) {
-                return `U heet <b>${userMemory.name}</b>! Wilt u dat ik uw naam vergeet? Typ dan gerust <i>"vergeet mijn naam"</i>.`;
+                return `U heet <b>${escapeHtml(userMemory.name)}</b>! Wilt u dat ik uw naam vergeet? Typ dan gerust <i>"vergeet mijn naam"</i>.`;
             }
             return "U heeft uw naam nog niet genoemd. Zeg bijvoorbeeld <i>\"Ik heet Noah\"</i>, dan onthoud ik die voor u!";
         }
 
         if (cleanQ.includes("wat heb ik eerder gevraagd") || cleanQ.includes("mijn vragen") || cleanQ.includes("wat onthoud je")) {
             const parts = [];
-            if (userMemory.name) parts.push(`• Opgeslagen naam: <b>${userMemory.name}</b>`);
-            if (userMemory.stylePrefs.length > 0) parts.push(`• Voorkeur: <b>${userMemory.stylePrefs.join(", ")}</b>`);
-            const priorQuestions = userMemory.questions.slice(0, -1).slice(-10);
+            if (userMemory.name) parts.push(`• Opgeslagen naam: <b>${escapeHtml(userMemory.name)}</b>`);
+            if (userMemory.stylePrefs.length > 0) parts.push(`• Voorkeur: <b>${escapeHtml(userMemory.stylePrefs.join(", "))}</b>`);
+            const priorQuestions = userMemory.questions.slice(-10);
             if (priorQuestions.length > 0) {
-                parts.push("• Eerdere berichten:<br>  - " + priorQuestions.map(item => `${item.text} (${item.at})`).join("<br>  - "));
+                parts.push("• Eerdere berichten:<br>  - " + priorQuestions.map(item => `${escapeHtml(item.text)} (${escapeHtml(item.at)})`).join("<br>  - "));
             }
             if (parts.length === 0) {
                 return "Ik heb op dit moment geen naam of eerdere berichten opgeslagen.";
@@ -2259,7 +2290,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (savedNewName && words.length <= 5) {
-            return `Wat gezellig om kennis te maken, <b>${savedNewName}</b>! Ik heb uw naam onthouden (typ <i>"vergeet mijn naam"</i> als u dat wilt wissen). Waarmee kan ik u vandaag helpen?`;
+            return `Wat gezellig om kennis te maken, <b>${escapeHtml(savedNewName)}</b>! Ik heb uw naam onthouden (typ <i>"vergeet mijn naam"</i> als u dat wilt wissen). Waarmee kan ik u vandaag helpen?`;
         }
 
         if (isAngryOrComplaintQuery(cleanQ)) {
@@ -2329,7 +2360,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     return buildAskColorPrompt(
                         prod,
                         qty,
-                        `<b>${detectedColors.unavailable}</b> zit helaas niet bij onze 9 standaardkleuren.<br>`
+                        `<b>${escapeHtml(detectedColors.unavailable)}</b> zit helaas niet bij onze 9 standaardkleuren.<br>`
                     );
                 }
 
@@ -2428,12 +2459,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 const itemQty = item.quantity || item.qty || 1;
                 const lineVal = getCartItemEffectiveTotal(item, prodMeta);
                 sum += lineVal;
-                const col = item.color ? ` (${item.color})` : "";
+                const col = item.color ? ` (${escapeHtml(item.color)})` : "";
+                const safeItemName = escapeHtml(item.name || "Product");
                 if (prodMeta && prodMeta.name === "Kerstbal") {
                     const setWord = itemQty === 1 ? "set" : "sets";
                     return `• ${itemQty} ${setWord} (${itemQty * 3} stuks) <b>Kerstbal</b>${col} – ${formatEuro(lineVal)}`;
                 }
-                return `• ${itemQty}× <b>${item.name}</b>${col} – ${formatEuro(lineVal)}`;
+                return `• ${itemQty}× <b>${safeItemName}</b>${col} – ${formatEuro(lineVal)}`;
             });
             return `Dit zit er in uw winkelmand:<br>${lines.join("<br>")}<br><b>Totaal: ${formatEuro(sum)}</b>`;
         }
@@ -2465,7 +2497,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return buildAskColorPrompt(
                     targetItem.prod,
                     targetItem.qty,
-                    `<b>${detectedColors.unavailable}</b> zit helaas niet bij onze 9 standaardkleuren.<br>`
+                    `<b>${escapeHtml(detectedColors.unavailable)}</b> zit helaas niet bij onze 9 standaardkleuren.<br>`
                 );
             }
 
@@ -2534,11 +2566,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (hits.length > 0) {
                 lastMentionedProduct = hits[0];
                 return (
-                    `Resultaten voor <b>"${term}"</b> (${hits.length}):<br>` +
+                    `Resultaten voor <b>"${escapeHtml(term)}"</b> (${hits.length}):<br>` +
                     hits.map(p => `• <b>${p.name}</b> (${p.priceText}) – ${p.desc}`).join("<br>")
                 );
             }
-            return `Ik heb gezocht op <b>"${term}"</b>, maar er zijn helaas geen passende producten gevonden.`;
+            return `Ik heb gezocht op <b>"${escapeHtml(term)}"</b>, maar er zijn helaas geen passende producten gevonden.`;
         }
 
         const wantsPageFilter = q.includes("filter op") || q.includes("laat alleen") || q.includes("toon alleen") || q.includes("reset filter") || q.includes("toon alles") || q.includes("laat alles zien");
@@ -2761,32 +2793,32 @@ document.addEventListener("DOMContentLoaded", () => {
             if (q.includes("christmas tree") && q.includes("hexagon christmas tree")) {
                 const a = products.find(p => p.name === "Christmas Tree");
                 const b = products.find(p => p.name === "Hexagon Christmas Tree");
-                return buildComparisonReply(a, b);
+                if (a && b) return buildComparisonReply(a, b);
             }
             if (q.includes("infinity cube") || q.includes("infinity ball") || q.includes("infinty") || q.includes("infiniti")) {
                 const a = products.find(p => p.name === "Infinity Cube");
                 const b = products.find(p => p.name === "Infinity Ball");
-                return buildComparisonReply(a, b);
+                if (a && b) return buildComparisonReply(a, b);
             }
             if (q.includes("hexagon") || q.includes("christmas hexagon")) {
                 const a = products.find(p => p.name === "Hexagon Fidget");
                 const b = products.find(p => p.name === "Christmas Hexagon");
-                return buildComparisonReply(a, b);
+                if (a && b) return buildComparisonReply(a, b);
             }
             if (q.includes("joy") && q.includes("gyro")) {
                 const a = products.find(p => p.name === "Joy Fidget");
                 const b = products.find(p => p.name === "Gyro Ring");
-                return buildComparisonReply(a, b);
+                if (a && b) return buildComparisonReply(a, b);
             }
             if (q.includes("joy") || q.includes("spiraal")) {
                 const a = products.find(p => p.name === "Joy Fidget");
                 const b = products.find(p => p.name === "Spiraal Fidget");
-                return buildComparisonReply(a, b);
+                if (a && b) return buildComparisonReply(a, b);
             }
             if (q.includes("multiclicker") && q.includes("bobatea")) {
                 const a = products.find(p => p.name === "Multiclicker");
                 const b = products.find(p => p.name === "Bobatea Switch");
-                return buildComparisonReply(a, b);
+                if (a && b) return buildComparisonReply(a, b);
             }
         }
 
@@ -2797,7 +2829,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (q.includes("gratis")) {
                 return `Nee, de <b>${top.name}</b> kost <b>${top.priceText}</b>.`;
             }
-            const askedVal = parseFloat(priceCheckMatch[2].replace(",", "."));
+            const askedVal = parseFloat((priceCheckMatch[2] || "").replace(",", "."));
             if (!isNaN(askedVal) && Math.abs(askedVal - top.price) > 0.001) {
                 return `Nee, de <b>${top.name}</b> kost <b>${top.priceText}</b>.`;
             }
@@ -2881,53 +2913,65 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (q.includes("breekbaar") && q.includes("kerstbal")) {
             const kb = products.find(p => p.name === "Kerstbal");
-            lastMentionedProduct = kb;
+            if (kb) lastMentionedProduct = kb;
             return "Bij de <b>Kerstbal</b> (<b>3 voor €2,00</b>, alleen per set van 3 stuks) staat vermeld dat het lichtgewicht, onbreekbare 3D-geprinte kerstballen voor in de boom zijn.";
         }
 
         if (queryHasKerstbal(cleanQ) && (q.includes("los") || q.includes("per stuk") || q.includes("kopen") || q === "kerstbal prijs" || cleanQ === "1 kerstbal")) {
             const kb = products.find(p => p.name === "Kerstbal");
-            lastMentionedProduct = kb;
-            return (
-                `<b>Kerstbal</b> (Feestdagen)<br>` +
-                `Prijs: <b>3 voor €2,00</b> (we verkopen kerstballen alleen per set van 3 stuks)<br>` +
-                `Bij 1 gevraagde kerstbal wordt dat <b>1 set = 3 stuks</b> voor <b>€2,00</b>.<br>` +
-                `${kb.desc}` +
-                `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="Kerstbal" class="mm-ai-action-btn">+ In winkelmand</button></div>`
-            );
+            if (kb) {
+                lastMentionedProduct = kb;
+                return (
+                    `<b>Kerstbal</b> (Feestdagen)<br>` +
+                    `Prijs: <b>3 voor €2,00</b> (we verkopen kerstballen alleen per set van 3 stuks)<br>` +
+                    `Bij 1 gevraagde kerstbal wordt dat <b>1 set = 3 stuks</b> voor <b>€2,00</b>.<br>` +
+                    `${kb.desc}` +
+                    `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="Kerstbal" class="mm-ai-action-btn">+ In winkelmand</button></div>`
+                );
+            }
         }
 
         if (q.includes("christmas dinner set") && (q.includes("zit er in") || q.includes("wat zit") || q.includes("inhoud"))) {
             const cds = products.find(p => p.name === "Christmas Dinner Set");
-            lastMentionedProduct = cds;
-            return `<b>Christmas Dinner Set</b> (€2,00): ${cds.desc}`;
+            if (cds) {
+                lastMentionedProduct = cds;
+                return `<b>Christmas Dinner Set</b> (€2,00): ${cds.desc}`;
+            }
         }
 
         if (q.includes("kerstschaal") && (q.includes("wat kan ik") || q.includes("doen") || q.includes("gebruik"))) {
             const ks = products.find(p => p.name === "Kerstschaal");
-            lastMentionedProduct = ks;
-            return `<b>Kerstschaal</b> (€5,00): ${ks.desc}`;
+            if (ks) {
+                lastMentionedProduct = ks;
+                return `<b>Kerstschaal</b> (€5,00): ${ks.desc}`;
+            }
         }
 
         if ((q.includes("phone holder") || q.includes("telefoonhouder")) && (q.includes("past") || q.includes("iphone"))) {
             const ph = products.find(p => p.name === "Phone Holder");
-            lastMentionedProduct = ph;
-            return (
-                `Over de <b>Phone Holder</b> (€1,50) staat op de webshop: "${ph.desc}" ` +
-                "Exacte afmetingen of geschiktheid voor specifieke iPhone-modellen staan niet als vaste waarde op de site; bij vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
-            );
+            if (ph) {
+                lastMentionedProduct = ph;
+                return (
+                    `Over de <b>Phone Holder</b> (€1,50) staat op de webshop: "${ph.desc}" ` +
+                    "Exacte afmetingen of geschiktheid voor specifieke iPhone-modellen staan niet als vaste waarde op de site; bij vragen kunt u gerust mailen naar <b>minimakers3dprint@gmail.com</b>."
+                );
+            }
         }
 
         if (q.includes("balloon helper") && !queryHasKerstbal(cleanQ) && (q.includes("waarvoor") || q.includes("gebruik") || q.includes("werkt"))) {
             const bh = products.find(p => p.name === "Balloon Helper");
-            lastMentionedProduct = bh;
-            return `<b>Balloon Helper</b> (€1,00): ${bh.desc}`;
+            if (bh) {
+                lastMentionedProduct = bh;
+                return `<b>Balloon Helper</b> (€1,00): ${bh.desc}`;
+            }
         }
 
         if (q.includes("hoe werkt de fruit washer") || (q.includes("fruit washer") && q.includes("werkt"))) {
             const fw = products.find(p => p.name === "Fruit Washer");
-            lastMentionedProduct = fw;
-            return `<b>Fruit Washer</b> (€7,50): ${fw.desc}`;
+            if (fw) {
+                lastMentionedProduct = fw;
+                return `<b>Fruit Washer</b> (€7,50): ${fw.desc}`;
+            }
         }
 
         const asksColor = cleanQ.includes("kleuren") || q.includes("filament") || q.includes("tint") ||
@@ -2961,7 +3005,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (detectedColors.unavailable) {
                 const productPrefix = targetProd ? `Voor de <b>${targetProd.name}</b> (${targetProd.priceText}): nee, ` : "Nee, ";
                 return (
-                    `${productPrefix}<b>${detectedColors.unavailable}</b> zit helaas niet bij onze 9 standaardkleuren.<br><br>` +
+                    `${productPrefix}<b>${escapeHtml(detectedColors.unavailable)}</b> zit helaas niet bij onze 9 standaardkleuren.<br><br>` +
                     `Onze <b>9 kleuren</b> zijn:<br>• ${colors.join("<br>• ")}<br><br>` +
                     `Voor speciale kleurwensen kunt u kijken op <a href="eigen-ontwerp.html">eigen-ontwerp.html</a> of mailen naar <b>minimakers3dprint@gmail.com</b>.`
                 );
@@ -3014,7 +3058,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return (
                     `Op de webshop heeft de <b>${popProd.name}</b> (${popProd.priceText}) het label <b>Populair</b>.<br>` +
                     `${popProd.desc}` +
-                    `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${popProd.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
+                    `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${escapeHtml(popProd.name)}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
                 );
             }
         }
@@ -3126,7 +3170,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (asksFollowUpPrice) {
             return (
                 `De <b>${lastMentionedProduct.name}</b> kost <b>${lastMentionedProduct.priceText}</b>` +
-                `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${lastMentionedProduct.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
+                `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${escapeHtml(lastMentionedProduct.name)}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
             );
         }
 
@@ -3178,7 +3222,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     `<b>${singleProd.name}</b> (${singleProd.category})<br>` +
                     `Prijs: <b>${singleProd.priceText}</b><br>` +
                     `${singleProd.desc}${kerstbalOneNote}` +
-                    `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${singleProd.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
+                    `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${escapeHtml(singleProd.name)}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
                 );
             }
 
@@ -3302,7 +3346,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (words.length <= 4 && words.some(w => ["hoi", "hallo", "hey", "hi", "jo", "yo", "goedendag"].includes(w))) {
-            const who = userMemory.name ? ` <b>${userMemory.name}</b>` : "";
+            const who = userMemory.name ? ` <b>${escapeHtml(userMemory.name)}</b>` : "";
             return pickRandom([
                 `Hallo${who}! Gezellig dat u er bent. Waarmee kan ik u vandaag helpen?`,
                 `Hoi${who}! Welkom bij Minimakers. Zeg het maar, waar bent u naar op zoek?`,
@@ -3310,7 +3354,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ]);
         }
         if (words.length <= 4 && words.some(w => ["bedankt", "dankjewel", "thanks", "top"].includes(w))) {
-            const who = userMemory.name ? `, ${userMemory.name}` : "";
+            const who = userMemory.name ? `, ${escapeHtml(userMemory.name)}` : "";
             return pickRandom([
                 `Graag gedaan${who}! Laat het gerust weten als ik nog ergens mee kan helpen.`,
                 `Heel graag gedaan${who}! Altijd gezellig om mee te denken.`,
@@ -3443,7 +3487,7 @@ document.addEventListener("DOMContentLoaded", () => {
             lastMentionedProduct = p;
             return (
                 `<b>${p.name}</b> (${p.priceText})<br>` +
-                `<img src="${p.image}" alt="${p.name}" style="max-width:100%;border-radius:10px;margin-top:6px;" />`
+                `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" style="max-width:100%;border-radius:10px;margin-top:6px;" />`
             );
         }
 
@@ -3570,7 +3614,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 `Prijs: <b>${top.priceText}</b><br>` +
                 `${top.desc}${kerstbalInfo}<br>` +
                 `Keuze uit 9 kleuren.` +
-                `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${top.name}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
+                `<div class="mm-ai-msg-actions"><button type="button" data-mm-action="add-cart" data-prod="${escapeHtml(top.name)}" class="mm-ai-action-btn">+ In winkelmand</button></div>`
             );
         }
 
